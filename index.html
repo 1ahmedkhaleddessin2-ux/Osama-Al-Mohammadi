@@ -1,0 +1,3042 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الأستاذ أسامة المحمدي | لغة الضاد بأسلوب عصري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .hero-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(#10b981 0.75px, transparent 0.75px), radial-gradient(#047857 0.75px, #064e3b 0.75px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        .secret-lock-btn {
+            background: rgba(15, 23, 42, 0.22);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: rgba(254, 243, 199, 0.72);
+            opacity: 0.5;
+            transition: all 0.25s ease;
+        }
+        .secret-lock-btn:hover {
+            background: rgba(15, 23, 42, 0.85);
+            color: #fcd34d;
+            opacity: 1;
+            transform: scale(1.06);
+        }
+        .arabic-accent {
+            position: relative;
+            display: inline-block;
+        }
+        .arabic-accent::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #d97706, #10b981);
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- شريط التنبيهات العائم -->
+    <div id="toastBanner" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden transition-all duration-300 max-w-md w-[92%]">
+        <div id="toastInner" class="px-5 py-3.5 rounded-2xl shadow-2xl text-white font-bold text-sm flex items-center justify-between gap-3 bg-emerald-700">
+            <span id="toastMessage">تمت العملية بنجاح</span>
+            <button type="button" onclick="hideToast()" class="text-white/80 hover:text-white font-black text-base">✕</button>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-800 text-amber-300 flex items-center justify-center font-black text-xl shadow">
+                    ض
+                </div>
+                <div class="leading-tight">
+                    <span class="block font-black text-slate-900 text-sm sm:text-base">أ. أسامة المحمدي</span>
+                    <span class="block text-[11px] font-bold text-emerald-700">منصة اللغة العربية</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-700">
+                <a href="#lectures" class="hover:text-emerald-700 transition">المحاضرات</a>
+                <a href="#pdfs" class="hover:text-emerald-700 transition">المذكرات PDF</a>
+                <a href="#exams" class="hover:text-emerald-700 transition">الامتحانات</a>
+                <a href="#honorBoard" class="hover:text-emerald-700 transition">لوحة الشرف</a>
+                <a href="#quiz" class="hover:text-emerald-700 transition">اختبر نفسك</a>
+                <a href="#posts" class="hover:text-emerald-700 transition">المنشورات</a>
+            </nav>
+
+            <!-- أزرار الضيف / شارة الطالب -->
+            <div class="flex items-center gap-2">
+                <div id="guestAuthControls" class="flex items-center gap-2">
+                    <button type="button" onclick="openModal('loginModal')" class="px-3.5 py-2 rounded-xl border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-bold text-xs sm:text-sm transition">
+                        دخول الطلاب
+                    </button>
+                    <button type="button" onclick="openModal('registerModal')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow transition">
+                        انضم الآن
+                    </button>
+                </div>
+
+                <div id="studentSessionControls" class="hidden items-center gap-2">
+                    <button type="button" onclick="openStudentGradesModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition">
+                        <span id="studentNavName">طالب</span>
+                        <span id="studentStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-700 text-white">مفعّل</span>
+                    </button>
+                    <button type="button" onclick="handleStudentLogout()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm transition">
+                        خروج
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط حالة الطالب وتنبيه التراكم والدروس الإلزامية -->
+    <div id="studentStandingBanner" class="hidden bg-amber-50 border-b border-amber-200 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm">
+            <div id="studentStandingText" class="font-bold text-amber-950"></div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openStudentGradesModal()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
+                    سجل درجاتي
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- القسم الافتتاحي -->
+    <section class="hero-pattern text-white py-12 sm:py-20 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-right">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/75 border border-emerald-400/35 text-amber-300 text-xs font-extrabold shadow-sm">
+                    <span>✦</span>
+                    <span>النحو • البلاغة • النصوص • الأدب • التعبير</span>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-xs sm:text-sm font-extrabold text-amber-200/95 tracking-wide">
+                        أهلاً بك في المنصة الرسمية للأستاذ أسامة المحمدي
+                    </p>
+                    <h1 class="text-3xl sm:text-5xl font-black leading-[1.3] sm:leading-[1.25]">
+                        أتقن <span class="arabic-accent text-amber-300">لغة الضاد</span> بثقة وتفوق
+                    </h1>
+                </div>
+
+                <p class="text-emerald-50/90 text-sm sm:text-base lg:text-lg leading-8 max-w-2xl mx-auto lg:mx-0 font-semibold">
+                    شرح وافٍ ومبسّط لكل المراحل الدراسية، ومذكرات <span dir="ltr" class="inline-block font-extrabold text-amber-200">PDF</span> جاهزة للمذاكرة، وامتحانات وتصحيح إلكتروني فوري، ومتابعة مستمرة لحضورك ودرجاتك وتقارير ولي الأمر.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                    <button type="button" onclick="openModal('registerModal')" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-lg transition">
+                        ابدأ رحلتك الآن
+                    </button>
+                    <a href="#lectures" class="px-6 py-3.5 rounded-2xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-400/35 text-white font-extrabold text-sm sm:text-base transition">
+                        تصفح المحاضرات
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="glass-card text-slate-900 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+                        <span class="font-black text-emerald-950 text-sm sm:text-base">ماذا ستجد داخل المنصة؟</span>
+                        <span class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">منظّم ومحدّث</span>
+                    </div>
+                    <ul class="space-y-3.5 text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 mt-0.5 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black shrink-0">✓</span>
+                            <span>مشاهدة المحاضرات المصورة داخل المنصة بوضوح وسلاسة.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 mt-0.5 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black shrink-0">✓</span>
+                            <span>تصفية تلقائية للمحتوى والامتحانات حسب صفك الدراسي.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-6 h-6 mt-0.5 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-black shrink-0">✓</span>
+                            <span>امتحانات وتصحيح مباشر وسجل درجات دائم وتقارير لولي الأمر.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- شريط تصفية المحتوى حسب الصف الدراسي -->
+    <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8 no-print">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-black text-slate-900 text-sm sm:text-base">تصفية المحتوى والامتحانات حسب الصف</h2>
+                <p id="gradeFilterHint" class="text-xs text-slate-500 font-semibold mt-0.5">يعرض جميع الصفوف حالياً — يمكنك اختيار صف محدد.</p>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <select id="publicGradeFilter" onchange="onPublicGradeFilterChange()" class="w-full sm:w-60 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm focus:outline-none focus:border-emerald-600">
+                    <option value="ALL">جميع الصفوف الدراسية</option>
+                    <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                    <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                    <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                    <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 space-y-14 flex-1">
+
+        <!-- قسم المحاضرات -->
+        <section id="lectures" class="space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-black text-slate-900">المحاضرات المصورة</h2>
+                <span id="videosCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">0 محاضرة</span>
+            </div>
+            <div id="videosFeed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- قسم المذكرات PDF -->
+        <section id="pdfs" class="space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-black text-slate-900">المذكرات والملخصات (PDF)</h2>
+                <span id="pdfsCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800">0 ملف</span>
+            </div>
+            <div id="pdfsFeed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- قسم الامتحانات -->
+        <section id="exams" class="space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-black text-slate-900">الامتحانات المقررة</h2>
+                <span id="examsCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">0 امتحان</span>
+            </div>
+            <div id="examsFeed" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <!-- قسم لوحة شرف الطلاب المتفوقين -->
+        <section id="honorBoard" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border border-amber-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-200/70 pb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black mb-1.5">
+                        <span>🏆</span>
+                        <span>المتفوقون في لغة الضاد</span>
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-900">لوحة شرف الطلاب المتفوقين</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-semibold mt-0.5">تُحدَّث تلقائياً بناءً على أعلى مجموع درجات معتمدة للطلاب.</p>
+                </div>
+                <span id="honorBoardCountBadge" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-amber-500 text-white self-start sm:self-auto shadow-xs">أوائل الصف</span>
+            </div>
+            <div id="honorBoardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- قسم اختبر نفسك -->
+        <section id="quiz" class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">اختبر نفسك سريعاً</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">أسئلة تدريبية متنوعة في النحو والبلاغة والقراءة.</p>
+                </div>
+                <span id="quizCounterBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 self-start sm:self-auto">سؤال 0 من 0</span>
+            </div>
+            <div id="quizContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- قسم المنشورات والتنبيهات -->
+        <section id="posts" class="space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-black text-slate-900">منشورات وتنبيهات الأستاذ</h2>
+                <span id="postsCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-200 text-slate-800">0 منشور</span>
+            </div>
+            <div id="postsFeed" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-slate-900 text-slate-300 py-8 mt-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <p class="font-bold">جميع الحقوق محفوظة © منصة الأستاذ أسامة المحمدي للغة العربية</p>
+            <p class="text-slate-400">تعليم متقن يجمع الأصالة بالحداثة</p>
+        </div>
+    </footer>
+
+    <!-- زر واتساب العائم -->
+    <a id="floatingWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+       class="fixed bottom-5 right-5 z-40 hidden items-center gap-2.5 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-2xl transition no-print">
+        <span>💬</span>
+        <span id="floatingWhatsappLabel">تواصل واتساب</span>
+    </a>
+
+    <!-- أيقونة القفل السرية للوحة التحكم -->
+    <button id="secretAdminLockBtn" type="button" onclick="openAdminLogin()" title="دخول الإدارة"
+            class="secret-lock-btn fixed bottom-5 left-5 z-40 w-11 h-11 rounded-full shadow-lg flex items-center justify-center text-base no-print">
+        🔒
+    </button>
+
+    <!-- مودال تسجيل طالب جديد -->
+    <div id="registerModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-black text-lg text-slate-900">إنشاء حساب طالب جديد</h3>
+                <button type="button" onclick="closeModal('registerModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+            </div>
+            <form onsubmit="handleStudentRegister(event)" class="space-y-3.5 text-sm">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">اسم الطالب ثلاثي</label>
+                    <input id="regName" type="text" required placeholder="مثال: أحمد محمود حسن" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">الصف الدراسي</label>
+                    <select id="regGrade" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                        <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                        <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                        <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                        <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">رقم هاتف الطالب</label>
+                    <input id="regPhone" type="tel" required placeholder="01012345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">رقم هاتف ولي الأمر (للتقارير والواتساب)</label>
+                    <input id="regParentPhone" type="tel" required placeholder="01112345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">كلمة المرور</label>
+                    <input id="regPassword" type="password" required minlength="4" placeholder="أدخل كلمة مرور لحسابك" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black shadow transition">
+                    تسجيل الحساب والبدء
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال تسجيل دخول الطالب -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-black text-lg text-slate-900">دخول حساب الطالب</h3>
+                <button type="button" onclick="closeModal('loginModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+            </div>
+            <form onsubmit="handleStudentLogin(event)" class="space-y-4 text-sm">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">رقم الهاتف</label>
+                    <input id="loginPhone" type="tel" required placeholder="أدخل رقم هاتفك المسجل" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">كلمة المرور</label>
+                    <input id="loginPassword" type="password" required placeholder="أدخل كلمة المرور" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black shadow transition">
+                    دخول إلى حسابي
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال درجات الطالب -->
+    <div id="studentGradesModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 id="studentGradesTitle" class="font-black text-lg text-slate-900">سجل درجات الامتحانات</h3>
+                    <p id="studentGradesSubtitle" class="text-xs text-slate-500 font-semibold"></p>
+                </div>
+                <button type="button" onclick="closeModal('studentGradesModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+            </div>
+            <div id="studentGradesList" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- مودال مشغل الفيديو داخل المنصة -->
+    <div id="videoPlayerModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-700">
+            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-950 border-b border-slate-800">
+                <h3 id="videoPlayerTitle" class="font-black text-sm sm:text-base truncate">مشاهدة المحاضرة</h3>
+                <button type="button" onclick="closeVideoPlayer()" class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">إغلاق ✕</button>
+            </div>
+            <div id="videoPlayerBody" class="aspect-video w-full bg-black flex items-center justify-center"></div>
+        </div>
+    </div>
+
+    <!-- مودال أداء الامتحان -->
+    <div id="takeExamModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-3">
+                <div>
+                    <h3 id="takeExamTitle" class="font-black text-lg text-slate-900">أداء الامتحان</h3>
+                    <p id="takeExamMeta" class="text-xs text-slate-500 font-semibold"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="takeExamTimer" class="hidden px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-black text-xs">00:00</span>
+                    <button type="button" onclick="closeTakeExamModal()" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+                </div>
+            </div>
+            <form id="takeExamForm" onsubmit="submitStudentExam(event)" class="space-y-4 text-sm">
+                <div id="takeExamQuestionsContainer" class="space-y-4"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-black shadow transition">
+                    إرسال إجابات الامتحان
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال دخول لوحة التحكم -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-black text-lg text-slate-900">دخول لوحة التحكم</h3>
+                <button type="button" onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3.5 text-sm">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">اسم الحساب أو رقم عضو الفريق (اختياري للمالك)</label>
+                    <input id="adminAccountInput" type="text" placeholder="للمالك اتركه فارغاً، وللفريق اكتب الاسم أو الرقم" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">كلمة المرور</label>
+                    <input id="adminPasswordInput" type="password" required placeholder="أدخل كلمة المرور" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black shadow transition">
+                    فتح لوحة التحكم
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم المالك وفريق العمل -->
+    <div id="adminDashboardModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs items-center justify-center p-2 sm:p-4">
+        <div class="bg-slate-50 rounded-3xl max-w-6xl w-full h-[92vh] shadow-2xl flex flex-col overflow-hidden border border-slate-300">
+            <!-- رأس لوحة التحكم -->
+            <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div>
+                    <h2 class="font-black text-base sm:text-lg text-amber-300">لوحة تحكم منصة الأستاذ أسامة المحمدي</h2>
+                    <p id="adminSessionRoleLabel" class="text-xs text-slate-300 font-semibold"></p>
+                </div>
+                <button type="button" onclick="logoutAdminPanel()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm transition">
+                    إغلاق اللوحة
+                </button>
+            </div>
+
+            <!-- تبويبات لوحة التحكم -->
+            <div class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center gap-2 overflow-x-auto shrink-0 text-xs sm:text-sm font-extrabold">
+                <button type="button" onclick="switchAdminTab('content')" data-admin-tab="content" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-emerald-700 text-white whitespace-nowrap">المحتوى والمنشورات</button>
+                <button type="button" onclick="switchAdminTab('students')" data-admin-tab="students" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">الطلاب والحضور</button>
+                <button type="button" onclick="switchAdminTab('exams')" data-admin-tab="exams" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">الامتحانات والتصحيح والدرجات</button>
+                <button type="button" onclick="switchAdminTab('quizzes')" data-admin-tab="quizzes" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">أسئلة اختبر نفسك</button>
+                <button type="button" onclick="switchAdminTab('whatsapp')" data-admin-tab="whatsapp" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">إعدادات الواتساب</button>
+                <button type="button" onclick="switchAdminTab('password')" data-admin-tab="password" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">تغيير كلمة المرور</button>
+                <button type="button" onclick="switchAdminTab('team')" data-admin-tab="team" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">المالك وفريق العمل</button>
+                <button type="button" onclick="switchAdminTab('founder')" data-admin-tab="founder" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">المؤسس</button>
+            </div>
+
+            <!-- محتوى التبويبات -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+
+                <!-- 1. المحتوى والمنشورات -->
+                <div id="adminTab-content" class="admin-tab-panel space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <!-- إضافة فيديو -->
+                        <form onsubmit="addVideoLecture(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 text-xs sm:text-sm">
+                            <h3 class="font-black text-slate-900 border-b pb-2">إضافة محاضرة فيديو</h3>
+                            <input id="videoTitle" type="text" required placeholder="عنوان المحاضرة" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <select id="videoGrade" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                                <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                            </select>
+                            <input id="videoUrl" type="url" required placeholder="رابط يوتيوب أو رابط فيديو مباشر" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <label class="flex items-center gap-2 font-bold text-rose-700 text-xs">
+                                <input id="videoMandatory" type="checkbox" class="rounded">
+                                <span>تحديد كمحاضرة إلزامية للطالب</span>
+                            </label>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black">نشر المحاضرة</button>
+                        </form>
+
+                        <!-- إضافة ملف PDF -->
+                        <form onsubmit="addPdfMaterial(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 text-xs sm:text-sm">
+                            <h3 class="font-black text-slate-900 border-b pb-2">إضافة مذكرة PDF</h3>
+                            <input id="pdfTitle" type="text" required placeholder="عنوان المذكرة أو الملخص" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <select id="pdfGrade" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                                <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                            </select>
+                            <input id="pdfUrl" type="url" required placeholder="رابط ملف PDF" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black">نشر المذكرة</button>
+                        </form>
+
+                        <!-- إضافة منشور -->
+                        <form onsubmit="addAnnouncementPost(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 text-xs sm:text-sm">
+                            <h3 class="font-black text-slate-900 border-b pb-2">إضافة منشور أو تنبيه</h3>
+                            <input id="postTitle" type="text" required placeholder="عنوان المنشور" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <select id="postGrade" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                                <option value="جميع الصفوف">جميع الصفوف</option>
+                                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                                <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                            </select>
+                            <textarea id="postContent" rows="2" required placeholder="نص المنشور أو التعليمات..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-black">نشر المنشور</button>
+                        </form>
+                    </div>
+
+                    <!-- قوائم إدارة المحتوى الحالي -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                            <h4 class="font-black text-sm text-emerald-900">المحاضرات المنشورة</h4>
+                            <div id="adminVideosList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                            <h4 class="font-black text-sm text-amber-900">ملفات PDF المنشورة</h4>
+                            <div id="adminPdfsList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                            <h4 class="font-black text-sm text-slate-900">المنشورات الحالية</h4>
+                            <div id="adminPostsList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. الطلاب والحضور -->
+                <div id="adminTab-students" class="admin-tab-panel hidden space-y-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 overflow-x-auto">
+                        <h3 class="font-black text-base text-slate-900 mb-3">سجل الطلاب المسجلين وحالة المتابعة</h3>
+                        <table class="w-full text-right border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b">
+                                    <th class="p-2.5">الطالب</th>
+                                    <th class="p-2.5">الصف</th>
+                                    <th class="p-2.5">هاتف الطالب</th>
+                                    <th class="p-2.5">هاتف ولي الأمر</th>
+                                    <th class="p-2.5">المشاهدة والتراكم</th>
+                                    <th class="p-2.5">الحالة</th>
+                                    <th class="p-2.5">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminStudentsTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. الامتحانات والتصحيح والدرجات -->
+                <div id="adminTab-exams" class="admin-tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <!-- إنشاء امتحان -->
+                        <form onsubmit="createExam(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between border-b pb-2 gap-2">
+                                <h3 class="font-black text-slate-900">إنشاء امتحان جديد</h3>
+                                <button type="button" onclick="generateExamWithAI()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold text-xs">
+                                    ✨ توليد أسئلة بالذكاء الاصطناعي
+                                </button>
+                            </div>
+                            <input id="examTitle" type="text" required placeholder="عنوان الامتحان (مثال: امتحان نحو شامل)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <select id="examGrade" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                                    <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                                    <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                                    <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                                    <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                                </select>
+                                <input id="examDurationMinutes" type="number" min="1" placeholder="المدة بالدقائق (اختياري)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            </div>
+                            <input id="examInstructions" type="text" placeholder="تعليمات الامتحان (اختياري)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <label class="flex items-center gap-2 font-bold text-rose-700 text-xs">
+                                <input id="examMandatory" type="checkbox" class="rounded">
+                                <span>تحديد كامتحان إلزامي للطالب</span>
+                            </label>
+
+                            <div id="examBuilderQuestions" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
+
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="addExamQuestionRow('mcq')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">+ سؤال اختياري</button>
+                                <button type="button" onclick="addExamQuestionRow('essay')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">+ سؤال مقالي</button>
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-black">نشر الامتحان للطلاب</button>
+                        </form>
+
+                        <!-- رصد درجة يدوية -->
+                        <form onsubmit="addManualGrade(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 text-xs sm:text-sm self-start">
+                            <h3 class="font-black text-slate-900 border-b pb-2">رصد درجة امتحان لطالب</h3>
+                            <select id="manualGradeStudentSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300"></select>
+                            <input id="manualGradeExamTitle" type="text" required placeholder="اسم الامتحان أو التقييم" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <input id="manualGradeScore" type="number" step="0.5" min="0" required placeholder="الدرجة المحصلة" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                                <input id="manualGradeTotal" type="number" step="0.5" min="1" required placeholder="الدرجة الكلية" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            </div>
+                            <input id="manualGradeNote" type="text" placeholder="ملاحظة التصحيح لولي الأمر والطالب (اختياري)" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black">حفظ الدرجة</button>
+                        </form>
+                    </div>
+
+                    <!-- الامتحانات المنشورة وإجابات الطلاب للتصحيح -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                            <h4 class="font-black text-sm text-indigo-900">الامتحانات المنشورة</h4>
+                            <div id="adminExamsList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                            <h4 class="font-black text-sm text-emerald-900">محاولات الطلاب بانتظار التصحيح أو المصححة</h4>
+                            <div id="adminSubmissionsList" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- كشف الدرجات والبحث والطباعة والتصدير -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 no-print">
+                            <h4 class="font-black text-base text-slate-900">كشف الدرجات المعتمد</h4>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs">طباعة الكشف</button>
+                                <button type="button" onclick="exportGradesCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs">تصدير CSV</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs no-print">
+                            <input id="gradeFilterStudent" oninput="renderAdminExamsAndSubmissions()" type="text" placeholder="بحث باسم الطالب..." class="px-3 py-2 rounded-xl border border-slate-300">
+                            <select id="gradeFilterGrade" onchange="renderAdminExamsAndSubmissions()" class="px-3 py-2 rounded-xl border border-slate-300">
+                                <option value="ALL">كل الصفوف</option>
+                                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                                <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                            </select>
+                            <input id="gradeFilterExam" oninput="renderAdminExamsAndSubmissions()" type="text" placeholder="بحث باسم الامتحان..." class="px-3 py-2 rounded-xl border border-slate-300">
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b">
+                                        <th class="p-2.5">الطالب</th>
+                                        <th class="p-2.5">الصف</th>
+                                        <th class="p-2.5">الامتحان</th>
+                                        <th class="p-2.5">الدرجة</th>
+                                        <th class="p-2.5">ملاحظة</th>
+                                        <th class="p-2.5 no-print">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminGradesTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. أسئلة اختبر نفسك -->
+                <div id="adminTab-quizzes" class="admin-tab-panel hidden space-y-5">
+                    <form onsubmit="addQuizQuestion(event)" class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 text-xs sm:text-sm max-w-2xl">
+                        <h3 class="font-black text-slate-900 border-b pb-2">إضافة سؤال سريع لقسم اختبر نفسك</h3>
+                        <select id="quizGrade" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                            <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                            <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                            <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                            <option value="المرحلة الإعدادية">المرحلة الإعدادية</option>
+                        </select>
+                        <input id="quizQuestionText" type="text" required placeholder="نص السؤال" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input id="quizOpt0" type="text" required placeholder="الاختيار الأول" class="px-3 py-2 rounded-xl border border-slate-300">
+                            <input id="quizOpt1" type="text" required placeholder="الاختيار الثاني" class="px-3 py-2 rounded-xl border border-slate-300">
+                            <input id="quizOpt2" type="text" required placeholder="الاختيار الثالث" class="px-3 py-2 rounded-xl border border-slate-300">
+                            <input id="quizOpt3" type="text" required placeholder="الاختيار الرابع" class="px-3 py-2 rounded-xl border border-slate-300">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <select id="quizCorrectIndex" class="px-3 py-2 rounded-xl border border-slate-300">
+                                <option value="0">الإجابة الصحيحة: الاختيار الأول</option>
+                                <option value="1">الإجابة الصحيحة: الاختيار الثاني</option>
+                                <option value="2">الإجابة الصحيحة: الاختيار الثالث</option>
+                                <option value="3">الإجابة الصحيحة: الاختيار الرابع</option>
+                            </select>
+                            <input id="quizExplanation" type="text" placeholder="توضيح الإجابة (اختياري)" class="px-3 py-2 rounded-xl border border-slate-300">
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black">إضافة السؤال</button>
+                    </form>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2 max-w-2xl">
+                        <h4 class="font-black text-sm text-slate-900">الأسئلة المضافة</h4>
+                        <div id="adminQuizzesList" class="space-y-2 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 5. إعدادات الواتساب -->
+                <div id="adminTab-whatsapp" class="admin-tab-panel hidden">
+                    <form onsubmit="saveWhatsappSettings(event)" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3.5 max-w-xl text-xs sm:text-sm">
+                        <h3 class="font-black text-base text-slate-900 border-b pb-2">إعدادات زر التواصل المباشر عبر واتساب</h3>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">رقم الواتساب أو رابط تواصل مباشر</label>
+                            <input id="waContactInput" type="text" placeholder="مثال: 201012345678 أو https://wa.me/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">نص الزر العائم للطلاب</label>
+                            <input id="waLabelInput" type="text" placeholder="مثال: تواصل مع أ. أسامة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">رسالة الترحيب الافتراضية</label>
+                            <input id="waMessageInput" type="text" placeholder="السلام عليكم يا أستاذ أسامة..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <label class="flex items-center gap-2 font-bold text-slate-800">
+                            <input id="waEnabledCheckbox" type="checkbox" class="rounded">
+                            <span>إظهار زر التواصل العائم على المنصة</span>
+                        </label>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black">حفظ إعدادات الواتساب</button>
+                    </form>
+                </div>
+
+                <!-- 6. تغيير كلمة مرور المالك -->
+                <div id="adminTab-password" class="admin-tab-panel hidden">
+                    <form onsubmit="changeAdminPassword(event)" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3.5 max-w-md text-xs sm:text-sm">
+                        <h3 class="font-black text-base text-slate-900 border-b pb-2">تغيير كلمة مرور لوحة التحكم (المالك)</h3>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">كلمة المرور الحالية</label>
+                            <input id="currentAdminPassInput" type="password" required placeholder="أدخل كلمة المرور الحالية" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">كلمة المرور الجديدة</label>
+                            <input id="newAdminPassInput" type="password" required minlength="4" placeholder="أدخل كلمة المرور الجديدة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة</label>
+                            <input id="confirmAdminPassInput" type="password" required minlength="4" placeholder="أعد إدخال كلمة المرور الجديدة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black">حفظ كلمة المرور الجديدة</button>
+                    </form>
+                </div>
+
+                <!-- 7. المالك وفريق العمل -->
+                <div id="adminTab-team" class="admin-tab-panel hidden space-y-5 max-w-3xl">
+                    <form onsubmit="addTeamMember(event)" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3.5 text-xs sm:text-sm">
+                        <h3 class="font-black text-base text-slate-900 border-b pb-2">إضافة عضو جديد إلى فريق العمل</h3>
+                        <p class="text-xs text-slate-500 font-semibold">يدخل عضو الفريق إلى لوحة التحكم برقمه وكلمة المرور وتظهر له التبويبات المحددة لصلاحياته فقط.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input id="teamMemberName" type="text" required placeholder="اسم عضو الفريق (مثال: أ. محمود مصحح)" class="px-3.5 py-2.5 rounded-xl border border-slate-300">
+                            <input id="teamMemberPhone" type="tel" required placeholder="رقم حساب/هاتف عضو الفريق" class="px-3.5 py-2.5 rounded-xl border border-slate-300">
+                            <input id="teamMemberRole" type="text" placeholder="المسمى الوظيفي (مثال: مصحح / مشرف)" class="px-3.5 py-2.5 rounded-xl border border-slate-300">
+                            <input id="teamMemberPassword" type="password" required minlength="4" placeholder="كلمة مرور دخول العضو برقمه" class="px-3.5 py-2.5 rounded-xl border border-slate-300">
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <label class="block font-black text-slate-800 text-xs">تحديد الصلاحيات المسموحة لهذا العضو:</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-slate-700">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="teamPerm" value="exams" checked class="rounded text-emerald-700">
+                                    <span>تصحيح الامتحانات ورصد الدرجات</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="teamPerm" value="content" class="rounded text-emerald-700">
+                                    <span>إدارة المحاضرات والمذكرات والمنشورات</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="teamPerm" value="students" class="rounded text-emerald-700">
+                                    <span>متابعة الطلاب والحضور</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="teamPerm" value="quizzes" class="rounded text-emerald-700">
+                                    <span>إدارة أسئلة اختبر نفسك</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" name="teamPerm" value="whatsapp" class="rounded text-emerald-700">
+                                    <span>إعدادات الواتساب</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black">إضافة العضو للفريق</button>
+                    </form>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2.5">
+                        <h4 class="font-black text-sm text-slate-900">أعضاء فريق العمل الحاليون</h4>
+                        <div id="adminTeamList" class="space-y-2 text-xs sm:text-sm"></div>
+                    </div>
+                </div>
+
+                <!-- 8. المؤسس -->
+                <div id="adminTab-founder" class="admin-tab-panel hidden space-y-5 max-w-2xl">
+                    <div class="bg-white p-5 rounded-2xl border border-rose-200 space-y-4 text-xs sm:text-sm">
+                        <div class="border-b border-rose-100 pb-2">
+                            <h3 class="font-black text-base text-rose-900">قسم المؤسس — إجراءات حساسة</h3>
+                            <p class="text-xs text-slate-500 font-semibold mt-0.5">يتطلب إدخال كلمة سر المؤسس لتنفيذ أي إجراء.</p>
+                        </div>
+
+                        <div id="founderUnlockedBadge" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold flex items-center justify-between gap-2">
+                            <span>✓ تم التحقق من هوية المؤسس بنجاح</span>
+                            <button type="button" onclick="lockFounderSession()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">قفل جلسة المؤسس</button>
+                        </div>
+
+                        <form id="founderAuthForm" onsubmit="unlockFounderSession(event)" class="space-y-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">كلمة سر المؤسس</label>
+                                <input id="founderSecretInput" type="password" required placeholder="أدخل كلمة سر المؤسس" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-rose-600">
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black">
+                                التحقق ودخول قسم المؤسس
+                            </button>
+                        </form>
+
+                        <div id="founderControlsBox" class="hidden space-y-4 pt-2 border-t border-slate-100">
+                            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
+                                <h4 class="font-black text-amber-950">حذف جميع المحتوى على المنصة</h4>
+                                <p class="text-xs text-slate-700 font-semibold">يحذف جميع المحاضرات والمذكرات والامتحانات وأسئلة اختبر نفسك والمنشورات مع الإبقاء على حسابات الطلاب والدرجات.</p>
+                                <button type="button" onclick="founderDeleteAllContent()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs">
+                                    حذف جميع المحتوى الآن
+                                </button>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                                <h4 class="font-black text-rose-900">إعادة تعيين المنصة بالكامل من جديد</h4>
+                                <p class="text-xs text-slate-700 font-semibold">يمسح جميع المحتوى والامتحانات والدرجات والمحاولات والحضور والطلاب وأعضاء الفريق ويعيد المنصة إلى وضعها الأولي.</p>
+                                <button type="button" onclick="founderResetEntirePlatform()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-black text-xs">
+                                    إعادة تعيين المنصة بالكامل
+                                </button>
+                            </div>
+
+                            <form onsubmit="founderChangeSecret(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <h4 class="font-black text-slate-900">تغيير كلمة سر المؤسس</h4>
+                                <input id="newFounderSecretInput" type="password" required minlength="4" placeholder="كلمة سر المؤسس الجديدة" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs">
+                                    حفظ كلمة سر المؤسس الجديدة
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // إعدادات التخزين السحابي والبيانات الأولية للمنصة
+        // ==========================================
+        const DEFAULT_SUPABASE_URL = 'https://fudivsoaqrpizxsvrdhh.supabase.co';
+        const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_3nXqaai-cyyD7uVmHtehnw_LCM5-QCL';
+        const STORAGE_KEY = 'osama_mohamady_platform_state_v2';
+
+        const supaClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, {
+                auth: { persistSession: true, autoRefreshToken: true }
+            })
+            : null;
+
+        let currentQuizIndex = 0;
+        let selectedQuizChoice = null;
+        let activeExamBeingTaken = null;
+        let examTimerInterval = null;
+        let toastTimeout = null;
+
+        function createDefaultPlatformState() {
+            return {
+                students: [],
+                videos: [
+                    {
+                        id: 'vid_demo_1',
+                        title: 'مقدمة في النحو العربي وإعراب الجملة الاسمية والفعلية',
+                        grade: 'الصف الثالث الثانوي',
+                        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                        mandatory: false,
+                        createdAt: new Date().toLocaleDateString('ar-EG'),
+                        createdAtMs: Date.now()
+                    }
+                ],
+                pdfs: [
+                    {
+                        id: 'pdf_demo_1',
+                        title: 'ملخص قواعد النحو والبلاغة — مراجعة مركزة',
+                        grade: 'الصف الثالث الثانوي',
+                        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+                        createdAt: new Date().toLocaleDateString('ar-EG'),
+                        createdAtMs: Date.now()
+                    }
+                ],
+                posts: [
+                    {
+                        id: 'post_demo_1',
+                        title: 'مرحباً بكم في منصة الأستاذ أسامة المحمدي',
+                        grade: 'جميع الصفوف',
+                        content: 'تابع المحاضرات المقررة أولاً بأول، وحل الامتحانات في مواعيدها، وسجل درجاتك محفوظ باستمرار في حسابك.',
+                        createdAt: new Date().toLocaleDateString('ar-EG'),
+                        createdAtMs: Date.now()
+                    }
+                ],
+                quizzes: [
+                    {
+                        id: 'quiz_demo_1',
+                        grade: 'الصف الثالث الثانوي',
+                        question: 'ما إعراب كلمة «الطالبُ» في قولنا: «اجتهدَ الطالبُ في مذاكرته»؟',
+                        options: [
+                            'فاعل مرفوع وعلامة رفعه الضمة الظاهرة',
+                            'مبتدأ مرفوع وعلامة رفعه الضمة',
+                            'مفعول به منصوب وعلامة نصبه الفتحة',
+                            'خبر مرفوع وعلامة رفعه الضمة'
+                        ],
+                        correctIndex: 0,
+                        explanation: '«الطالبُ» هو من قام بالفعل «اجتهدَ»، لذا فهو فاعل مرفوع بالضمة.',
+                        createdAtMs: Date.now()
+                    }
+                ],
+                exams: [
+                    {
+                        id: 'exam_demo_1',
+                        title: 'اختبار تطبيقي على الجملة الفعلية والنحو الأساسي',
+                        grade: 'الصف الثالث الثانوي',
+                        durationMinutes: 15,
+                        instructions: 'اقرأ كل سؤال بعناية واختر الإجابة الأدق قبل إرسال الامتحان.',
+                        mandatory: false,
+                        questions: [
+                            {
+                                id: 'q_demo_1',
+                                type: 'mcq',
+                                text: 'أي الكلمات الآتية تُعرب فاعلاً مرفوعاً؟ «أشرقت الشمسُ صباحاً»',
+                                points: 5,
+                                options: ['أشرقت', 'الشمسُ', 'صباحاً', 'الضمير المستتر'],
+                                correctIndex: 1
+                            },
+                            {
+                                id: 'q_demo_2',
+                                type: 'mcq',
+                                text: 'علامة نصب الاسم المفرد هي:',
+                                points: 5,
+                                options: ['الضمة', 'الفتحة', 'الكسرة', 'السكون'],
+                                correctIndex: 1
+                            }
+                        ],
+                        totalPoints: 10,
+                        createdAt: new Date().toLocaleDateString('ar-EG')
+                    }
+                ],
+                examSubmissions: [],
+                manualGrades: [],
+                attendanceLogs: [],
+                teamMembers: [],
+                whatsapp: {
+                    contact: '',
+                    label: 'تواصل واتساب',
+                    message: 'السلام عليكم يا أستاذ أسامة، أريد الاستفسار عن المنصة.',
+                    enabled: false
+                },
+                adminPassword: '1111',
+                founderPassword: '1111',
+                currentStudent: null,
+                selectedGradeFilter: 'ALL',
+                isAdminLoggedIn: false,
+                adminSessionUser: null,
+                isFounderUnlocked: false
+            };
+        }
+
+        const platformState = createDefaultPlatformState();
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizePhone(val) {
+            if (!val) return '';
+            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+            const easternDigits = '۰۱۲۳۴۵۶۷۸۹';
+            let str = String(val).trim();
+            for (let i = 0; i < 10; i++) {
+                str = str.replace(new RegExp(arabicDigits[i], 'g'), String(i));
+                str = str.replace(new RegExp(easternDigits[i], 'g'), String(i));
+            }
+            return str.replace(/\D/g, '');
+        }
+
+        function matchesGradeFilter(itemGrade) {
+            const filter = platformState.selectedGradeFilter || 'ALL';
+            if (filter === 'ALL') return true;
+            if (!itemGrade || itemGrade === 'جميع الصفوف') return true;
+            return String(itemGrade).trim() === String(filter).trim();
+        }
+
+        // ==========================================
+        // الإشعارات والنوافذ المنبثقة
+        // ==========================================
+        window.showToast = function(message, isError = false) {
+            const banner = document.getElementById('toastBanner');
+            const inner = document.getElementById('toastInner');
+            const msgEl = document.getElementById('toastMessage');
+            if (!banner || !inner || !msgEl) return;
+
+            msgEl.textContent = message;
+            inner.className = `px-5 py-3.5 rounded-2xl shadow-2xl text-white font-bold text-sm flex items-center justify-between gap-3 ${isError ? 'bg-rose-700' : 'bg-emerald-700'}`;
+            banner.classList.remove('hidden');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 3800);
+        };
+
+        window.hideToast = function() {
+            const banner = document.getElementById('toastBanner');
+            if (banner) banner.classList.add('hidden');
+        };
+
+        window.openModal = function(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        };
+
+        window.closeModal = function(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        };
+
+        // ==========================================
+        // الحفظ والاسترجاع الآمن من المتصفح
+        // ==========================================
+        function saveStateToStorage() {
+            try {
+                if (typeof window.localStorage === 'undefined') return;
+                const serialized = JSON.stringify({
+                    students: platformState.students,
+                    videos: platformState.videos,
+                    pdfs: platformState.pdfs,
+                    posts: platformState.posts,
+                    quizzes: platformState.quizzes,
+                    exams: platformState.exams,
+                    examSubmissions: platformState.examSubmissions,
+                    manualGrades: platformState.manualGrades,
+                    attendanceLogs: platformState.attendanceLogs,
+                    teamMembers: platformState.teamMembers,
+                    whatsapp: platformState.whatsapp,
+                    adminPassword: platformState.adminPassword,
+                    founderPassword: platformState.founderPassword,
+                    currentStudentId: platformState.currentStudent ? platformState.currentStudent.id : null,
+                    selectedGradeFilter: platformState.selectedGradeFilter
+                });
+                window.localStorage.setItem(STORAGE_KEY, serialized);
+            } catch (err) {
+                console.warn('Storage save warning:', err);
+            }
+        }
+
+        async function syncCloudState() {
+            if (!supaClient) return;
+            try {
+                const [vidRes, pdfRes, postRes, quizRes, examRes, cfgRes, teamRes] = await Promise.allSettled([
+                    supaClient.from('videos').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('pdfs').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('posts').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('quizzes').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('exams').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('platform_config').select('*').eq('id', 'main').maybeSingle(),
+                    supaClient.from('team_members').select('*')
+                ]);
+
+                if (vidRes.status === 'fulfilled' && !vidRes.value.error && Array.isArray(vidRes.value.data)) {
+                    platformState.videos = vidRes.value.data.map(v => ({
+                        id: v.id,
+                        title: v.title,
+                        grade: v.grade,
+                        url: v.url,
+                        mandatory: Boolean(v.mandatory),
+                        createdAt: v.created_at ? new Date(v.created_at).toLocaleDateString('ar-EG') : '',
+                        createdAtMs: v.created_at ? new Date(v.created_at).getTime() : Date.now()
+                    }));
+                }
+
+                if (pdfRes.status === 'fulfilled' && !pdfRes.value.error && Array.isArray(pdfRes.value.data)) {
+                    platformState.pdfs = pdfRes.value.data.map(p => ({
+                        id: p.id,
+                        title: p.title,
+                        grade: p.grade,
+                        url: p.url,
+                        createdAt: p.created_at ? new Date(p.created_at).toLocaleDateString('ar-EG') : '',
+                        createdAtMs: p.created_at ? new Date(p.created_at).getTime() : Date.now()
+                    }));
+                }
+
+                if (postRes.status === 'fulfilled' && !postRes.value.error && Array.isArray(postRes.value.data)) {
+                    platformState.posts = postRes.value.data.map(po => ({
+                        id: po.id,
+                        title: po.title,
+                        grade: po.grade || 'جميع الصفوف',
+                        content: po.content,
+                        createdAt: po.created_at ? new Date(po.created_at).toLocaleDateString('ar-EG') : '',
+                        createdAtMs: po.created_at ? new Date(po.created_at).getTime() : Date.now()
+                    }));
+                }
+
+                if (quizRes.status === 'fulfilled' && !quizRes.value.error && Array.isArray(quizRes.value.data)) {
+                    platformState.quizzes = quizRes.value.data.map(q => ({
+                        id: q.id,
+                        grade: q.grade,
+                        question: q.question,
+                        options: Array.isArray(q.options) ? q.options : [],
+                        correctIndex: Number(q.correct_index || 0),
+                        explanation: q.explanation || '',
+                        createdAtMs: q.created_at ? new Date(q.created_at).getTime() : Date.now()
+                    }));
+                }
+
+                if (examRes.status === 'fulfilled' && !examRes.value.error && Array.isArray(examRes.value.data)) {
+                    platformState.exams = examRes.value.data.map(ex => ({
+                        id: ex.id,
+                        title: ex.title,
+                        grade: ex.grade,
+                        durationMinutes: ex.duration_minutes ?? null,
+                        instructions: ex.instructions || '',
+                        mandatory: Boolean(ex.mandatory),
+                        questions: Array.isArray(ex.questions) ? ex.questions : [],
+                        totalPoints: Number(ex.total_points || 0),
+                        createdAt: ex.created_at ? new Date(ex.created_at).toLocaleDateString('ar-EG') : ''
+                    }));
+                }
+
+                if (cfgRes.status === 'fulfilled' && !cfgRes.value.error && cfgRes.value.data) {
+                    if (cfgRes.value.data.whatsapp && typeof cfgRes.value.data.whatsapp === 'object') {
+                        platformState.whatsapp = { ...platformState.whatsapp, ...cfgRes.value.data.whatsapp };
+                    }
+                    if (cfgRes.value.data.admin_password) {
+                        platformState.adminPassword = String(cfgRes.value.data.admin_password);
+                    }
+                    if (cfgRes.value.data.founder_password) {
+                        platformState.founderPassword = String(cfgRes.value.data.founder_password);
+                    }
+                } else if (supaClient) {
+                    // إنشاء سجل الإعدادات الرئيسي تلقائياً في قاعدة البيانات إذا لم يكن موجوداً
+                    try {
+                        await supaClient.from('platform_config').upsert({
+                            id: 'main',
+                            whatsapp: platformState.whatsapp,
+                            admin_password: platformState.adminPassword,
+                            founder_password: platformState.founderPassword
+                        });
+                    } catch (_) {}
+                }
+
+                if (teamRes.status === 'fulfilled' && !teamRes.value.error && Array.isArray(teamRes.value.data)) {
+                    platformState.teamMembers = teamRes.value.data.map(tm => ({
+                        id: tm.id,
+                        name: tm.name,
+                        phone: tm.phone,
+                        role: tm.role || 'عضو فريق',
+                        password: tm.access_code || '1111',
+                        permissions: Array.isArray(tm.permissions) ? tm.permissions : ['exams'],
+                        active: tm.active !== false
+                    }));
+                }
+
+                // جلب سجل الدرجات والمحاولات والحضور والطلاب سحابياً لظهورها عبر المتصفحات والأجهزة
+                const [grdRes, subRes, attRes, allStuRes] = await Promise.allSettled([
+                    supaClient.from('grades').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('exam_submissions').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('attendance_logs').select('*').order('created_at', { ascending: false }),
+                    supaClient.from('students').select('*')
+                ]);
+
+                if (allStuRes.status === 'fulfilled' && !allStuRes.value.error && Array.isArray(allStuRes.value.data)) {
+                    platformState.students = allStuRes.value.data.map(s => ({
+                        id: s.id,
+                        authUserId: s.auth_user_id,
+                        name: s.name,
+                        grade: s.grade,
+                        phone: s.phone,
+                        parentPhone: s.parent_phone || '',
+                        email: s.email || '',
+                        active: s.active !== false,
+                        createdAt: s.created_at ? new Date(s.created_at).toLocaleDateString('ar-EG') : ''
+                    }));
+                }
+
+                if (grdRes.status === 'fulfilled' && !grdRes.value.error && Array.isArray(grdRes.value.data)) {
+                    platformState.manualGrades = grdRes.value.data.map(g => ({
+                        id: g.id,
+                        studentId: g.student_id,
+                        studentName: g.student_name,
+                        parentPhone: g.parent_phone || '',
+                        grade: g.grade || '',
+                        examTitle: g.exam_title,
+                        score: Number(g.score || 0),
+                        total: Number(g.total || 0),
+                        note: g.note || '',
+                        submissionId: g.submission_id || '',
+                        createdAt: g.created_at ? new Date(g.created_at).toLocaleDateString('ar-EG') : ''
+                    }));
+                }
+
+                if (subRes.status === 'fulfilled' && !subRes.value.error && Array.isArray(subRes.value.data)) {
+                    platformState.examSubmissions = subRes.value.data.map(sub => ({
+                        id: sub.id,
+                        examId: sub.exam_id,
+                        examTitle: sub.exam_title,
+                        studentId: sub.student_id,
+                        studentName: sub.student_name,
+                        parentPhone: sub.parent_phone || '',
+                        grade: sub.grade || '',
+                        autoScore: Number(sub.auto_score || 0),
+                        finalScore: sub.final_score !== null && sub.final_score !== undefined ? Number(sub.final_score) : null,
+                        totalPoints: Number(sub.total_points || 0),
+                        status: sub.status || 'pending',
+                        note: sub.note || '',
+                        answers: Array.isArray(sub.answers) ? sub.answers : [],
+                        createdAt: sub.created_at ? new Date(sub.created_at).toLocaleDateString('ar-EG') : ''
+                    }));
+                }
+
+                if (attRes.status === 'fulfilled' && !attRes.value.error && Array.isArray(attRes.value.data)) {
+                    platformState.attendanceLogs = attRes.value.data.map(l => ({
+                        id: l.id,
+                        studentId: l.student_id,
+                        studentName: l.student_name,
+                        grade: l.grade || '',
+                        activityType: l.activity_type,
+                        itemId: l.item_id,
+                        itemTitle: l.item_title || '',
+                        createdAt: l.created_at ? new Date(l.created_at).toLocaleDateString('ar-EG') : ''
+                    }));
+                }
+
+                const { data: sessionData } = await supaClient.auth.getSession();
+                const authUser = (sessionData && sessionData.session && sessionData.session.user) ? sessionData.session.user : null;
+                if (authUser) {
+                    const { data: s, error: stuErr } = await supaClient
+                        .from('students')
+                        .select('*')
+                        .eq('auth_user_id', authUser.id)
+                        .maybeSingle();
+
+                    if (!stuErr && s) {
+                        const mappedStudent = {
+                            id: s.id,
+                            authUserId: s.auth_user_id,
+                            name: s.name,
+                            grade: s.grade,
+                            phone: s.phone,
+                            parentPhone: s.parent_phone || '',
+                            email: s.email || '',
+                            active: s.active !== false,
+                            createdAt: s.created_at ? new Date(s.created_at).toLocaleDateString('ar-EG') : ''
+                        };
+                        platformState.currentStudent = mappedStudent;
+                        // دمج بيانات الطالب الموثق داخل قائمة الطلاب لضمان ظهورها ومزامنتها
+                        const existingIdx = platformState.students.findIndex(item => item.id === mappedStudent.id || item.authUserId === mappedStudent.authUserId);
+                        if (existingIdx >= 0) {
+                            platformState.students[existingIdx] = Object.assign({}, platformState.students[existingIdx], mappedStudent);
+                        } else {
+                            platformState.students.unshift(mappedStudent);
+                        }
+                        platformState.selectedGradeFilter = mappedStudent.grade;
+                        const filterEl = document.getElementById('publicGradeFilter');
+                        if (filterEl) filterEl.value = mappedStudent.grade;
+                    }
+                }
+
+                saveStateToStorage();
+                renderAllViews();
+                if (platformState.isAdminLoggedIn) {
+                    renderAdminAllSections();
+                }
+            } catch (err) {
+                console.warn('Cloud sync warning:', err);
+            }
+        }
+
+        // ==========================================
+        // تسجيل ودخول الطلاب ومتابعة الحضور والدرجات
+        // ==========================================
+        window.handleStudentRegister = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const grade = document.getElementById('regGrade').value;
+            const phone = normalizePhone(document.getElementById('regPhone').value);
+            const parentPhone = normalizePhone(document.getElementById('regParentPhone').value);
+            const password = document.getElementById('regPassword').value;
+
+            if (!name || phone.length < 8) {
+                showToast('يرجى إدخال اسم ثلاثي ورقم هاتف صحيح.', true);
+                return;
+            }
+            if (platformState.students.some(s => normalizePhone(s.phone) === phone)) {
+                showToast('رقم الهاتف مسجل بالفعل، يمكنك تسجيل الدخول مباشرة.', true);
+                return;
+            }
+
+            let studentId = 'stu_' + Date.now();
+            let authUserId = null;
+            const syntheticEmail = `student_${phone}@osama-platform.local`;
+
+            if (supaClient) {
+                const { data, error } = await supaClient.auth.signUp({
+                    email: syntheticEmail,
+                    password
+                });
+                if (error) {
+                    showToast(error.message || 'تعذّر إنشاء الحساب السحابي.', true);
+                    return;
+                }
+                if (data && data.user && data.user.id) {
+                    studentId = data.user.id;
+                    authUserId = data.user.id;
+                    const { error: stuUpsertErr } = await supaClient.from('students').upsert({
+                        id: studentId,
+                        auth_user_id: authUserId,
+                        name,
+                        grade,
+                        phone,
+                        parent_phone: parentPhone,
+                        email: syntheticEmail,
+                        active: true
+                    });
+                    if (stuUpsertErr) {
+                        console.warn('Student cloud profile warning:', stuUpsertErr.message);
+                    }
+                }
+            }
+
+            const newStudent = {
+                id: studentId,
+                authUserId,
+                name,
+                grade,
+                phone,
+                parentPhone,
+                email: syntheticEmail,
+                password,
+                active: true,
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+
+            platformState.students.push(newStudent);
+            platformState.currentStudent = newStudent;
+            platformState.selectedGradeFilter = grade;
+
+            const filterEl = document.getElementById('publicGradeFilter');
+            if (filterEl) filterEl.value = grade;
+
+            saveStateToStorage();
+            closeModal('registerModal');
+            e.target.reset();
+            renderAllViews();
+            await syncCloudState();
+            showToast(`أهلاً بك يا ${name}! تم إنشاء حسابك وحفظه سحابياً.`);
+        };
+
+        window.handleStudentLogin = async function(e) {
+            e.preventDefault();
+            const rawPhone = document.getElementById('loginPhone').value.trim();
+            const phone = normalizePhone(rawPhone);
+            const password = document.getElementById('loginPassword').value;
+
+            if (supaClient) {
+                const email = rawPhone.includes('@') ? rawPhone : `student_${phone}@osama-platform.local`;
+                const { data, error } = await supaClient.auth.signInWithPassword({ email, password });
+                if (!error && data && data.user) {
+                    const { data: stuRow } = await supaClient
+                        .from('students')
+                        .select('*')
+                        .eq('auth_user_id', data.user.id)
+                        .maybeSingle();
+
+                    if (stuRow && stuRow.active === false) {
+                        await supaClient.auth.signOut();
+                        showToast('حسابك موقوف حالياً، يرجى التواصل مع الأستاذ.', true);
+                        return;
+                    }
+
+                    if (stuRow) {
+                        platformState.currentStudent = {
+                            id: stuRow.id,
+                            authUserId: stuRow.auth_user_id,
+                            name: stuRow.name,
+                            grade: stuRow.grade,
+                            phone: stuRow.phone,
+                            parentPhone: stuRow.parent_phone || '',
+                            email: stuRow.email || email,
+                            active: stuRow.active !== false,
+                            createdAt: stuRow.created_at ? new Date(stuRow.created_at).toLocaleDateString('ar-EG') : ''
+                        };
+                        platformState.selectedGradeFilter = stuRow.grade;
+                        const filterEl = document.getElementById('publicGradeFilter');
+                        if (filterEl) filterEl.value = stuRow.grade;
+                        saveStateToStorage();
+                        closeModal('loginModal');
+                        e.target.reset();
+                        await syncCloudState();
+                        renderAllViews();
+                        showToast(`مرحباً بعودتك يا ${stuRow.name}!`);
+                        return;
+                    }
+                }
+            }
+
+            const student = platformState.students.find(
+                s => normalizePhone(s.phone) === phone && String(s.password) === String(password)
+            );
+
+            if (!student) {
+                showToast('رقم الهاتف أو كلمة المرور غير صحيحة.', true);
+                return;
+            }
+            if (student.active === false) {
+                showToast('حسابك موقوف حالياً، يرجى التواصل مع الأستاذ.', true);
+                return;
+            }
+
+            platformState.currentStudent = student;
+            platformState.selectedGradeFilter = student.grade;
+            const filterEl = document.getElementById('publicGradeFilter');
+            if (filterEl) filterEl.value = student.grade;
+
+            saveStateToStorage();
+            closeModal('loginModal');
+            e.target.reset();
+            renderAllViews();
+            showToast(`مرحباً بعودتك يا ${student.name}!`);
+        };
+
+        window.handleStudentLogout = async function() {
+            platformState.currentStudent = null;
+            if (supaClient) {
+                try {
+                    await supaClient.auth.signOut();
+                } catch (_) {}
+            }
+            saveStateToStorage();
+            renderAllViews();
+            showToast('تم تسجيل الخروج بنجاح.');
+        };
+
+        async function logStudentActivity(activityType, itemId, itemTitle) {
+            const st = platformState.currentStudent;
+            if (!st) return;
+            const alreadyLogged = platformState.attendanceLogs.some(
+                l => l.studentId === st.id && l.activityType === activityType && l.itemId === itemId
+            );
+            if (alreadyLogged) return;
+
+            const logRow = {
+                id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                studentId: st.id,
+                studentName: st.name,
+                grade: st.grade,
+                activityType,
+                itemId,
+                itemTitle,
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+
+            platformState.attendanceLogs.unshift(logRow);
+            saveStateToStorage();
+
+            if (supaClient) {
+                try {
+                    await supaClient.from('attendance_logs').insert({
+                        student_id: st.id,
+                        student_name: st.name,
+                        grade: st.grade,
+                        activity_type: activityType,
+                        item_id: itemId,
+                        item_title: itemTitle
+                    });
+                } catch (_) {}
+            }
+        }
+
+        function renderPublicFeeds() {
+            const filter = platformState.selectedGradeFilter || 'ALL';
+            const hintEl = document.getElementById('gradeFilterHint');
+            if (hintEl) {
+                hintEl.textContent = filter === 'ALL'
+                    ? 'يعرض جميع الصفوف حالياً — يمكنك اختيار صف محدد.'
+                    : `يتم عرض المحتوى المخصص لـ: ${filter}`;
+            }
+
+            // المحاضرات
+            const videos = platformState.videos.filter(v => matchesGradeFilter(v.grade));
+            document.getElementById('videosCountBadge').textContent = `${videos.length} محاضرة`;
+            document.getElementById('videosFeed').innerHTML = videos.length
+                ? videos.map(v => `
+                    <article class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-extrabold text-xs">${escapeHtml(v.grade)}</span>
+                                ${v.mandatory ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black text-[11px]">إلزامية</span>' : ''}
+                            </div>
+                            <h3 class="font-black text-base text-slate-900 leading-snug">${escapeHtml(v.title)}</h3>
+                            <p class="text-xs text-slate-400 font-semibold">تاريخ النشر: ${escapeHtml(v.createdAt || '')}</p>
+                        </div>
+                        <button type="button" onclick="openVideoPlayer('${v.id}')" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs sm:text-sm transition">
+                            ▶ مشاهدة المحاضرة
+                        </button>
+                    </article>
+                `).join('')
+                : '<p class="col-span-full text-center text-slate-500 font-bold py-6 bg-white rounded-2xl border border-slate-200">لا توجد محاضرات منشورة لهذا الصف حالياً.</p>';
+
+            // المذكرات PDF
+            const pdfs = platformState.pdfs.filter(p => matchesGradeFilter(p.grade));
+            document.getElementById('pdfsCountBadge').textContent = `${pdfs.length} ملف`;
+            document.getElementById('pdfsFeed').innerHTML = pdfs.length
+                ? pdfs.map(p => `
+                    <article class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 font-extrabold text-xs">${escapeHtml(p.grade)}</span>
+                            <h3 class="font-black text-base text-slate-900 leading-snug">${escapeHtml(p.title)}</h3>
+                            <p class="text-xs text-slate-400 font-semibold">ملف PDF • ${escapeHtml(p.createdAt || '')}</p>
+                        </div>
+                        <button type="button" onclick="openPdfMaterial('${p.id}')" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs sm:text-sm transition">
+                            📄 فتح وتحميل المذكرة
+                        </button>
+                    </article>
+                `).join('')
+                : '<p class="col-span-full text-center text-slate-500 font-bold py-6 bg-white rounded-2xl border border-slate-200">لا توجد مذكرات منشورة لهذا الصف حالياً.</p>';
+
+            // الامتحانات
+            const exams = platformState.exams.filter(ex => matchesGradeFilter(ex.grade));
+            document.getElementById('examsCountBadge').textContent = `${exams.length} امتحان`;
+            document.getElementById('examsFeed').innerHTML = exams.length
+                ? exams.map(ex => {
+                    const st = platformState.currentStudent;
+                    const submitted = st ? platformState.examSubmissions.some(s => s.examId === ex.id && s.studentId === st.id) : false;
+                    return `
+                        <article class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 font-extrabold text-xs">${escapeHtml(ex.grade)}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        ${ex.durationMinutes ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[11px]">⏱ ${ex.durationMinutes} دقيقة</span>` : ''}
+                                        ${ex.mandatory ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-black text-[11px]">إلزامي</span>' : ''}
+                                    </div>
+                                </div>
+                                <h3 class="font-black text-base text-slate-900">${escapeHtml(ex.title)}</h3>
+                                <p class="text-xs text-slate-600 font-semibold">عدد الأسئلة: ${ex.questions.length} • الدرجة الكلية: ${ex.totalPoints}</p>
+                            </div>
+                            ${submitted
+                                ? '<span class="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-xs text-center">✓ تم تسليم الامتحان</span>'
+                                : `<button type="button" onclick="startStudentExam('${ex.id}')" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-black text-xs sm:text-sm transition">بدء الامتحان الآن</button>`
+                            }
+                        </article>
+                    `;
+                }).join('')
+                : '<p class="col-span-full text-center text-slate-500 font-bold py-6 bg-white rounded-2xl border border-slate-200">لا توجد امتحانات منشورة لهذا الصف حالياً.</p>';
+
+            // لوحة الشرف
+            const totalsByStudent = new Map();
+            platformState.manualGrades.forEach(g => {
+                if (!matchesGradeFilter(g.grade)) return;
+                const prev = totalsByStudent.get(g.studentId) || { name: g.studentName, grade: g.grade, score: 0, total: 0 };
+                prev.score += Number(g.score || 0);
+                prev.total += Number(g.total || 0);
+                totalsByStudent.set(g.studentId, prev);
+            });
+            const topStudents = Array.from(totalsByStudent.values())
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 6);
+
+            document.getElementById('honorBoardGrid').innerHTML = topStudents.length
+                ? topStudents.map((item, idx) => `
+                    <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm">#${idx + 1}</span>
+                            <div>
+                                <h4 class="font-black text-slate-900 text-sm">${escapeHtml(item.name)}</h4>
+                                <p class="text-xs text-slate-500 font-bold">${escapeHtml(item.grade)}</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs">${item.score} / ${item.total}</span>
+                    </div>
+                `).join('')
+                : '<p class="col-span-full text-center text-slate-500 font-bold py-4">ستظهر أسماء الطلاب المتفوقين تلقائياً فور اعتماد درجات الامتحانات.</p>';
+
+            // المنشورات
+            const posts = platformState.posts.filter(po => matchesGradeFilter(po.grade));
+            document.getElementById('postsCountBadge').textContent = `${posts.length} منشور`;
+            document.getElementById('postsFeed').innerHTML = posts.length
+                ? posts.map(po => `
+                    <article class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-extrabold text-xs">${escapeHtml(po.grade)}</span>
+                            <span class="text-xs text-slate-400 font-semibold">${escapeHtml(po.createdAt || '')}</span>
+                        </div>
+                        <h3 class="font-black text-base text-slate-900">${escapeHtml(po.title)}</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-semibold">${escapeHtml(po.content)}</p>
+                    </article>
+                `).join('')
+                : '<p class="col-span-full text-center text-slate-500 font-bold py-6 bg-white rounded-2xl border border-slate-200">لا توجد منشورات حالياً.</p>';
+
+            // زر واتساب العائم
+            const waBtn = document.getElementById('floatingWhatsappBtn');
+            const waLabel = document.getElementById('floatingWhatsappLabel');
+            if (waBtn && platformState.whatsapp && platformState.whatsapp.enabled && platformState.whatsapp.contact) {
+                const rawContact = String(platformState.whatsapp.contact).trim();
+                const encodedMsg = encodeURIComponent(platformState.whatsapp.message || '');
+                const href = rawContact.startsWith('http')
+                    ? rawContact
+                    : `https://wa.me/${normalizePhone(rawContact)}?text=${encodedMsg}`;
+                waBtn.href = href;
+                if (waLabel) waLabel.textContent = platformState.whatsapp.label || 'تواصل واتساب';
+                waBtn.classList.remove('hidden');
+                waBtn.classList.add('flex');
+            } else if (waBtn) {
+                waBtn.classList.add('hidden');
+                waBtn.classList.remove('flex');
+            }
+        }
+
+        // ==========================================
+        // لوحة تحكم الإدارة والمالك وفريق العمل والمؤسس
+        // ==========================================
+        window.openAdminLogin = function() {
+            if (platformState.currentStudent) {
+                showToast('يرجى تسجيل خروج الطالب أولاً.', true);
+                return;
+            }
+            if (platformState.isAdminLoggedIn) {
+                openAdminDashboard();
+                return;
+            }
+            openModal('adminLoginModal');
+        };
+
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const account = document.getElementById('adminAccountInput').value.trim();
+            const password = document.getElementById('adminPasswordInput').value.trim();
+
+            if (!account && password === platformState.adminPassword) {
+                platformState.isAdminLoggedIn = true;
+                platformState.adminSessionUser = { role: 'owner', name: 'المالك الأساسي (أ. أسامة المحمدي)', permissions: ['content', 'students', 'exams', 'quizzes', 'whatsapp', 'password', 'team', 'founder'] };
+                closeModal('adminLoginModal');
+                e.target.reset();
+                openAdminDashboard();
+                showToast('تم فتح لوحة تحكم المالك بنجاح.');
+                return;
+            }
+
+            const member = platformState.teamMembers.find(
+                m => m.active !== false && (m.name === account || normalizePhone(m.phone) === normalizePhone(account)) && String(m.password) === password
+            );
+
+            if (member) {
+                platformState.isAdminLoggedIn = true;
+                platformState.adminSessionUser = {
+                    role: 'staff',
+                    name: `${member.name} (${member.role || 'فريق العمل'})`,
+                    permissions: Array.isArray(member.permissions) ? member.permissions : ['exams']
+                };
+                closeModal('adminLoginModal');
+                e.target.reset();
+                openAdminDashboard();
+                showToast(`مرحباً بك يا ${member.name}.`);
+                return;
+            }
+
+            showToast('بيانات الدخول غير صحيحة.', true);
+        };
+
+        function openAdminDashboard() {
+            const user = platformState.adminSessionUser;
+            if (!user) return;
+            const labelEl = document.getElementById('adminSessionRoleLabel');
+            if (labelEl) labelEl.textContent = `الحساب النشط: ${user.name}`;
+
+            const allowed = user.permissions || [];
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                const tab = btn.dataset.adminTab;
+                const canSee = user.role === 'owner' || allowed.includes(tab);
+                btn.classList.toggle('hidden', !canSee);
+            });
+
+            const firstAllowed = user.role === 'owner'
+                ? 'content'
+                : (allowed[0] || 'exams');
+            switchAdminTab(firstAllowed);
+            renderAdminAllSections();
+            openModal('adminDashboardModal');
+        }
+
+        window.switchAdminTab = function(tabName) {
+            document.querySelectorAll('.admin-tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            const activePanel = document.getElementById(`adminTab-${tabName}`);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                const isSelected = btn.dataset.adminTab === tabName;
+                btn.className = `admin-tab-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition ${
+                    isSelected
+                        ? 'bg-emerald-700 text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`;
+            });
+        };
+
+        window.logoutAdminPanel = function() {
+            platformState.isAdminLoggedIn = false;
+            platformState.adminSessionUser = null;
+            lockFounderSession();
+            closeModal('adminDashboardModal');
+            showToast('تم إغلاق لوحة التحكم.');
+        };
+
+        window.openVideoPlayer = async function(videoId) {
+            const video = platformState.videos.find(v => v.id === videoId);
+            if (!video) return;
+            await logStudentActivity('video', video.id, video.title);
+
+            const titleEl = document.getElementById('videoPlayerTitle');
+            const bodyEl = document.getElementById('videoPlayerBody');
+            if (titleEl) titleEl.textContent = video.title;
+
+            if (bodyEl) {
+                const rawUrl = String(video.url || '').trim();
+                let embedHtml = '';
+                const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+                if (ytMatch && ytMatch[1]) {
+                    embedHtml = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" title="${escapeHtml(video.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(rawUrl)) {
+                    embedHtml = `<video class="w-full h-full" src="${escapeHtml(rawUrl)}" controls playsinline></video>`;
+                } else {
+                    embedHtml = `<div class="p-6 text-center space-y-3"><p class="text-sm text-slate-200 font-bold">يمكن فتح هذه المحاضرة مباشرة في نافذة جديدة:</p><a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">فتح المحاضرة ↗</a></div>`;
+                }
+                bodyEl.innerHTML = embedHtml;
+            }
+            openModal('videoPlayerModal');
+            renderStudentHeaderAndBanner();
+        };
+
+        window.closeVideoPlayer = function() {
+            const bodyEl = document.getElementById('videoPlayerBody');
+            if (bodyEl) bodyEl.innerHTML = '';
+            closeModal('videoPlayerModal');
+        };
+
+        window.openPdfMaterial = async function(pdfId) {
+            const pdf = platformState.pdfs.find(p => p.id === pdfId);
+            if (!pdf) return;
+            await logStudentActivity('pdf', pdf.id, pdf.title);
+            window.open(pdf.url, '_blank', 'noopener,noreferrer');
+            renderStudentHeaderAndBanner();
+        };
+
+        window.startStudentExam = function(examId) {
+            const exam = platformState.exams.find(ex => ex.id === examId);
+            if (!exam) return;
+            if (!platformState.currentStudent) {
+                showToast('يرجى تسجيل الدخول بحساب الطالب أولاً لأداء الامتحان.', true);
+                openModal('loginModal');
+                return;
+            }
+
+            activeExamBeingTaken = exam;
+            document.getElementById('takeExamTitle').textContent = exam.title;
+            document.getElementById('takeExamMeta').textContent = `${exam.grade} • ${exam.questions.length} سؤال • الدرجة الكلية: ${exam.totalPoints}${exam.instructions ? ' — ' + exam.instructions : ''}`;
+
+            const container = document.getElementById('takeExamQuestionsContainer');
+            container.innerHTML = exam.questions.map((q, qIdx) => {
+                if (q.type === 'essay') {
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                            <p class="font-black text-slate-900 text-sm">${qIdx + 1}. ${escapeHtml(q.text)} <span class="text-xs text-amber-800">(${q.points} درجات)</span></p>
+                            <textarea name="q_${qIdx}" rows="3" required placeholder="اكتب إجابتك هنا..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+                        </div>
+                    `;
+                }
+                const optsHtml = (q.options || []).map((opt, oIdx) => `
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer text-xs sm:text-sm font-bold text-slate-800">
+                        <input type="radio" name="q_${qIdx}" value="${oIdx}" ${oIdx === 0 ? 'required' : ''} class="text-indigo-700">
+                        <span>${escapeHtml(opt)}</span>
+                    </label>
+                `).join('');
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <p class="font-black text-slate-900 text-sm">${qIdx + 1}. ${escapeHtml(q.text)} <span class="text-xs text-indigo-800">(${q.points} درجات)</span></p>
+                        <div class="space-y-1.5">${optsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (examTimerInterval) {
+                clearInterval(examTimerInterval);
+                examTimerInterval = null;
+            }
+            const timerEl = document.getElementById('takeExamTimer');
+            if (exam.durationMinutes && Number(exam.durationMinutes) > 0 && timerEl) {
+                let remainingSec = Math.floor(Number(exam.durationMinutes) * 60);
+                timerEl.classList.remove('hidden');
+                const updateTimerText = () => {
+                    const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+                    const secs = String(remainingSec % 60).padStart(2, '0');
+                    timerEl.textContent = `⏱ ${mins}:${secs}`;
+                };
+                updateTimerText();
+                examTimerInterval = setInterval(() => {
+                    remainingSec -= 1;
+                    if (remainingSec <= 0) {
+                        clearInterval(examTimerInterval);
+                        examTimerInterval = null;
+                        timerEl.textContent = '⏱ 00:00';
+                        const formEl = document.getElementById('takeExamForm');
+                        if (formEl && typeof formEl.requestSubmit === 'function') {
+                            formEl.requestSubmit();
+                        }
+                    } else {
+                        updateTimerText();
+                    }
+                }, 1000);
+            } else if (timerEl) {
+                timerEl.classList.add('hidden');
+            }
+
+            openModal('takeExamModal');
+        };
+
+        window.closeTakeExamModal = function() {
+            if (examTimerInterval) {
+                clearInterval(examTimerInterval);
+                examTimerInterval = null;
+            }
+            activeExamBeingTaken = null;
+            closeModal('takeExamModal');
+        };
+
+        window.submitStudentExam = async function(e) {
+            e.preventDefault();
+            const exam = activeExamBeingTaken;
+            const st = platformState.currentStudent;
+            if (!exam || !st) return;
+
+            let autoScore = 0;
+            let hasEssay = false;
+            const answers = exam.questions.map((q, qIdx) => {
+                if (q.type === 'essay') {
+                    hasEssay = true;
+                    const ta = e.target.querySelector(`textarea[name="q_${qIdx}"]`);
+                    return {
+                        questionText: q.text,
+                        type: 'essay',
+                        studentAnswer: ta ? ta.value.trim() : '',
+                        points: q.points
+                    };
+                }
+                const checked = e.target.querySelector(`input[name="q_${qIdx}"]:checked`);
+                const chosenIdx = checked ? Number(checked.value) : -1;
+                const isCorrect = chosenIdx === Number(q.correctIndex);
+                if (isCorrect) autoScore += Number(q.points || 0);
+                return {
+                    questionText: q.text,
+                    type: 'mcq',
+                    chosenIndex,
+                    chosenText: (q.options && q.options[chosenIdx]) || '',
+                    isCorrect,
+                    points: q.points
+                };
+            });
+
+            const submissionId = 'sub_' + Date.now();
+            const submission = {
+                id: submissionId,
+                examId: exam.id,
+                examTitle: exam.title,
+                studentId: st.id,
+                studentName: st.name,
+                parentPhone: st.parentPhone || '',
+                grade: st.grade,
+                autoScore,
+                finalScore: hasEssay ? null : autoScore,
+                totalPoints: exam.totalPoints,
+                status: hasEssay ? 'pending' : 'graded',
+                note: hasEssay ? 'بانتظار تصحيح الأسئلة المقالية' : 'تصحيح إلكتروني فوري',
+                answers,
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+
+            platformState.examSubmissions.unshift(submission);
+
+            if (!hasEssay) {
+                platformState.manualGrades.unshift({
+                    id: 'grd_' + Date.now(),
+                    studentId: st.id,
+                    studentName: st.name,
+                    parentPhone: st.parentPhone || '',
+                    grade: st.grade,
+                    examTitle: exam.title,
+                    score: autoScore,
+                    total: exam.totalPoints,
+                    note: 'تصحيح إلكتروني فوري',
+                    submissionId,
+                    createdAt: new Date().toLocaleDateString('ar-EG')
+                });
+            }
+
+            if (supaClient) {
+                try {
+                    await supaClient.from('exam_submissions').insert({
+                        exam_id: String(exam.id),
+                        exam_title: exam.title,
+                        student_id: String(st.id),
+                        student_name: st.name,
+                        parent_phone: st.parentPhone || '',
+                        grade: st.grade,
+                        auto_score: autoScore,
+                        final_score: hasEssay ? null : autoScore,
+                        total_points: exam.totalPoints,
+                        status: hasEssay ? 'pending' : 'graded',
+                        note: hasEssay ? 'بانتظار تصحيح الأسئلة المقالية' : 'تصحيح إلكتروني فوري',
+                        answers
+                    });
+                    if (!hasEssay) {
+                        await supaClient.from('grades').insert({
+                            student_id: String(st.id),
+                            student_name: st.name,
+                            parent_phone: st.parentPhone || '',
+                            grade: st.grade,
+                            exam_title: exam.title,
+                            score: autoScore,
+                            total: exam.totalPoints,
+                            note: 'تصحيح إلكتروني فوري',
+                            submission_id: submissionId
+                        });
+                    }
+                } catch (_) {}
+            }
+
+            await logStudentActivity('exam', exam.id, exam.title);
+            saveStateToStorage();
+            closeTakeExamModal();
+            renderAllViews();
+            showToast(hasEssay
+                ? 'تم تسليم امتحانك وسيتم اعتماد الدرجة النهائية بعد تصحيح المقالي.'
+                : `تم تسليم الامتحان! درجتك الفورية: ${autoScore} من ${exam.totalPoints}`);
+        };
+
+        window.openStudentGradesModal = function() {
+            const st = platformState.currentStudent;
+            if (!st) return;
+            document.getElementById('studentGradesTitle').textContent = `سجل درجات ${st.name}`;
+            document.getElementById('studentGradesSubtitle').textContent = `${st.grade} • رقم الهاتف: ${st.phone}`;
+
+            const grades = platformState.manualGrades.filter(g => g.studentId === st.id);
+            const pendingSubs = platformState.examSubmissions.filter(s => s.studentId === st.id && s.status !== 'graded');
+
+            const rowsHtml = [
+                ...grades.map(g => `
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-black text-slate-900">${escapeHtml(g.examTitle)}</p>
+                            <p class="text-xs text-slate-600 font-semibold mt-0.5">${escapeHtml(g.note || 'معتمد')} • ${escapeHtml(g.createdAt || '')}</p>
+                        </div>
+                        <span class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-black text-xs sm:text-sm">${g.score} / ${g.total}</span>
+                    </div>
+                `),
+                ...pendingSubs.map(s => `
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-black text-slate-900">${escapeHtml(s.examTitle)}</p>
+                            <p class="text-xs text-amber-900 font-semibold mt-0.5">بانتظار اعتماد التصحيح • ${escapeHtml(s.createdAt || '')}</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl bg-amber-200 text-amber-950 font-black text-xs">قيد التصحيح</span>
+                    </div>
+                `)
+            ];
+
+            document.getElementById('studentGradesList').innerHTML = rowsHtml.length
+                ? rowsHtml.join('')
+                : '<p class="text-center text-slate-500 font-bold py-6">لا توجد درجات مسجلة في حسابك حتى الآن.</p>';
+
+            openModal('studentGradesModal');
+        };
+
+        window.onPublicGradeFilterChange = function() {
+            const el = document.getElementById('publicGradeFilter');
+            platformState.selectedGradeFilter = el ? el.value : 'ALL';
+            currentQuizIndex = 0;
+            selectedQuizChoice = null;
+            saveStateToStorage();
+            renderAllViews();
+        };
+
+        function renderStudentHeaderAndBanner() {
+            const guestBox = document.getElementById('guestAuthControls');
+            const stuBox = document.getElementById('studentSessionControls');
+            const adminLockBtn = document.getElementById('secretAdminLockBtn');
+            const banner = document.getElementById('studentStandingBanner');
+            const bannerText = document.getElementById('studentStandingText');
+            const st = platformState.currentStudent;
+
+            if (st) {
+                if (guestBox) guestBox.classList.add('hidden');
+                if (stuBox) {
+                    stuBox.classList.remove('hidden');
+                    stuBox.classList.add('flex');
+                }
+                const navName = document.getElementById('studentNavName');
+                const badge = document.getElementById('studentStatusBadge');
+                if (navName) navName.textContent = st.name;
+                if (badge) {
+                    const isActive = st.active !== false;
+                    badge.textContent = isActive ? 'مفعّل' : 'موقوف';
+                    badge.className = `px-2 py-0.5 rounded-full text-[10px] text-white ${isActive ? 'bg-emerald-700' : 'bg-rose-700'}`;
+                }
+                if (adminLockBtn) adminLockBtn.classList.add('hidden');
+
+                const gradeVideos = platformState.videos.filter(v => v.grade === st.grade);
+                const watchedIds = new Set(platformState.attendanceLogs.filter(l => l.studentId === st.id && l.activityType === 'video').map(l => l.itemId));
+                const unwatched = gradeVideos.filter(v => !watchedIds.has(v.id));
+                const mandatoryUnwatched = unwatched.filter(v => v.mandatory).length;
+
+                const gradeExams = platformState.exams.filter(ex => ex.grade === st.grade);
+                const doneExamIds = new Set(platformState.examSubmissions.filter(s => s.studentId === st.id).map(s => s.examId));
+                const pendingExams = gradeExams.filter(ex => !doneExamIds.has(ex.id)).length;
+
+                if (banner && bannerText) {
+                    bannerText.textContent = `مرحباً ${st.name} (${st.grade}) — محاضرات متبقية: ${unwatched.length} (منها ${mandatoryUnwatched} إلزامية) • امتحانات متراكمة بانتظار الحل: ${pendingExams}`;
+                    banner.classList.remove('hidden');
+                }
+            } else {
+                if (guestBox) guestBox.classList.remove('hidden');
+                if (stuBox) {
+                    stuBox.classList.add('hidden');
+                    stuBox.classList.remove('flex');
+                }
+                if (adminLockBtn) adminLockBtn.classList.remove('hidden');
+                if (banner) banner.classList.add('hidden');
+            }
+        }
+
+        function renderQuizSection() {
+            const items = platformState.quizzes.filter(q => matchesGradeFilter(q.grade));
+            const badge = document.getElementById('quizCounterBadge');
+            const container = document.getElementById('quizContainer');
+            if (!badge || !container) return;
+
+            if (!items.length) {
+                badge.textContent = 'سؤال 0 من 0';
+                container.innerHTML = '<p class="text-slate-500 font-bold text-sm text-center py-4">لا توجد أسئلة تدريبية متاحة لهذا الصف حالياً.</p>';
+                return;
+            }
+
+            if (currentQuizIndex >= items.length) currentQuizIndex = 0;
+            const q = items[currentQuizIndex];
+            badge.textContent = `سؤال ${currentQuizIndex + 1} من ${items.length}`;
+
+            const optsHtml = (q.options || []).map((opt, idx) => {
+                let btnStyle = 'bg-slate-50 border-slate-200 hover:border-emerald-500 text-slate-800';
+                if (selectedQuizChoice !== null) {
+                    if (idx === Number(q.correctIndex)) {
+                        btnStyle = 'bg-emerald-100 border-emerald-600 text-emerald-950';
+                    } else if (idx === selectedQuizChoice) {
+                        btnStyle = 'bg-rose-100 border-rose-600 text-rose-950';
+                    }
+                }
+                return `
+                    <button type="button" onclick="selectQuizAnswer(${idx})" class="w-full text-right px-4 py-3 rounded-2xl border font-bold text-xs sm:text-sm transition ${btnStyle}">
+                        ${escapeHtml(opt)}
+                    </button>
+                `;
+            }).join('');
+
+            const explanationHtml = selectedQuizChoice !== null
+                ? `<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-950">${escapeHtml(q.explanation || (selectedQuizChoice === Number(q.correctIndex) ? 'إجابة صحيحة وموفقة!' : 'راجع القاعدة جيداً وحاول في السؤال التالي.'))}</div>`
+                : '';
+
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-extrabold text-xs">${escapeHtml(q.grade)}</span>
+                    </div>
+                    <p class="font-black text-base text-slate-900">${escapeHtml(q.question)}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHtml}</div>
+                    ${explanationHtml}
+                    <div class="flex items-center justify-between pt-2">
+                        <button type="button" onclick="prevQuizQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">السؤال السابق</button>
+                        <button type="button" onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs">السؤال التالي</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.selectQuizAnswer = function(idx) {
+            selectedQuizChoice = idx;
+            renderQuizSection();
+        };
+
+        window.nextQuizQuestion = function() {
+            const items = platformState.quizzes.filter(q => matchesGradeFilter(q.grade));
+            if (!items.length) return;
+            currentQuizIndex = (currentQuizIndex + 1) % items.length;
+            selectedQuizChoice = null;
+            renderQuizSection();
+        };
+
+        window.prevQuizQuestion = function() {
+            const items = platformState.quizzes.filter(q => matchesGradeFilter(q.grade));
+            if (!items.length) return;
+            currentQuizIndex = (currentQuizIndex - 1 + items.length) % items.length;
+            selectedQuizChoice = null;
+            renderQuizSection();
+        };
+
+        function loadStateFromStorage() {
+            try {
+                if (typeof window.localStorage === 'undefined') return;
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return;
+
+                if (Array.isArray(parsed.students)) platformState.students = parsed.students;
+                if (Array.isArray(parsed.videos) && parsed.videos.length) platformState.videos = parsed.videos;
+                if (Array.isArray(parsed.pdfs) && parsed.pdfs.length) platformState.pdfs = parsed.pdfs;
+                if (Array.isArray(parsed.posts) && parsed.posts.length) platformState.posts = parsed.posts;
+                if (Array.isArray(parsed.quizzes) && parsed.quizzes.length) platformState.quizzes = parsed.quizzes;
+                if (Array.isArray(parsed.exams) && parsed.exams.length) platformState.exams = parsed.exams;
+                if (Array.isArray(parsed.examSubmissions)) platformState.examSubmissions = parsed.examSubmissions;
+                if (Array.isArray(parsed.manualGrades)) platformState.manualGrades = parsed.manualGrades;
+                if (Array.isArray(parsed.attendanceLogs)) platformState.attendanceLogs = parsed.attendanceLogs;
+                if (Array.isArray(parsed.teamMembers)) platformState.teamMembers = parsed.teamMembers;
+                if (parsed.whatsapp && typeof parsed.whatsapp === 'object') {
+                    platformState.whatsapp = { ...platformState.whatsapp, ...parsed.whatsapp };
+                }
+                if (parsed.adminPassword) platformState.adminPassword = String(parsed.adminPassword);
+                if (parsed.founderPassword) platformState.founderPassword = String(parsed.founderPassword);
+                if (parsed.selectedGradeFilter) platformState.selectedGradeFilter = parsed.selectedGradeFilter;
+                if (parsed.currentStudentId) {
+                    const found = platformState.students.find(s => s.id === parsed.currentStudentId);
+                    if (found) platformState.currentStudent = found;
+                }
+            } catch (err) {
+                console.warn('Storage load warning:', err);
+            }
+        }
+
+        // إدارة المحتوى
+        window.addVideoLecture = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('videoTitle').value.trim();
+            const grade = document.getElementById('videoGrade').value;
+            const url = document.getElementById('videoUrl').value.trim();
+            const mandatory = document.getElementById('videoMandatory').checked;
+
+            const newVideo = {
+                id: 'vid_' + Date.now(),
+                title,
+                grade,
+                url,
+                mandatory,
+                createdAt: new Date().toLocaleDateString('ar-EG'),
+                createdAtMs: Date.now()
+            };
+            platformState.videos.unshift(newVideo);
+            saveStateToStorage();
+
+            if (supaClient) {
+                await supaClient.from('videos').insert({ title, grade, url, mandatory });
+                await syncCloudState();
+            }
+
+            e.target.reset();
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم نشر المحاضرة وحفظها سحابياً.');
+        };
+
+        window.deleteVideoLecture = async function(id) {
+            platformState.videos = platformState.videos.filter(v => v.id !== id);
+            saveStateToStorage();
+            if (supaClient) {
+                await supaClient.from('videos').delete().eq('id', id);
+            }
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حذف المحاضرة.');
+        };
+
+        window.addPdfMaterial = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('pdfTitle').value.trim();
+            const grade = document.getElementById('pdfGrade').value;
+            const url = document.getElementById('pdfUrl').value.trim();
+
+            platformState.pdfs.unshift({
+                id: 'pdf_' + Date.now(),
+                title,
+                grade,
+                url,
+                createdAt: new Date().toLocaleDateString('ar-EG'),
+                createdAtMs: Date.now()
+            });
+            saveStateToStorage();
+
+            if (supaClient) {
+                await supaClient.from('pdfs').insert({ title, grade, url });
+                await syncCloudState();
+            }
+
+            e.target.reset();
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم نشر المذكرة وحفظها سحابياً.');
+        };
+
+        window.deletePdfMaterial = async function(id) {
+            platformState.pdfs = platformState.pdfs.filter(p => p.id !== id);
+            saveStateToStorage();
+            if (supaClient) {
+                await supaClient.from('pdfs').delete().eq('id', id);
+            }
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حذف المذكرة.');
+        };
+
+        window.addAnnouncementPost = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('postTitle').value.trim();
+            const grade = document.getElementById('postGrade').value;
+            const content = document.getElementById('postContent').value.trim();
+
+            platformState.posts.unshift({
+                id: 'post_' + Date.now(),
+                title,
+                grade,
+                content,
+                createdAt: new Date().toLocaleDateString('ar-EG'),
+                createdAtMs: Date.now()
+            });
+            saveStateToStorage();
+
+            if (supaClient) {
+                await supaClient.from('posts').insert({ title, grade, content });
+                await syncCloudState();
+            }
+
+            e.target.reset();
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم نشر المنشور وحفظه سحابياً.');
+        };
+
+        window.deleteAnnouncementPost = async function(id) {
+            platformState.posts = platformState.posts.filter(p => p.id !== id);
+            saveStateToStorage();
+            if (supaClient) {
+                await supaClient.from('posts').delete().eq('id', id);
+            }
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حذف المنشور.');
+        };
+
+        // إدارة الطلاب
+        window.toggleStudentStatus = async function(studentId) {
+            const st = platformState.students.find(s => s.id === studentId);
+            if (!st) return;
+            st.active = st.active === false ? true : false;
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('students').update({ active: st.active }).eq('id', studentId);
+                } catch (_) {}
+            }
+            renderAdminAllSections();
+            showToast(st.active ? 'تم تفعيل حساب الطالب وحفظ الحالة سحابياً.' : 'تم إيقاف حساب الطالب وحفظ الحالة سحابياً.');
+        };
+
+        window.deleteStudentAccount = async function(studentId) {
+            platformState.students = platformState.students.filter(s => s.id !== studentId);
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('students').delete().eq('id', studentId);
+                } catch (_) {}
+            }
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حذف حساب الطالب.');
+        };
+
+        // إنشاء الامتحانات والتصحيح والدرجات
+        window.addExamQuestionRow = function(type = 'mcq', preset = null) {
+            const container = document.getElementById('examBuilderQuestions');
+            if (!container) return;
+            const rowId = 'qrow_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const div = document.createElement('div');
+            div.id = rowId;
+            div.dataset.qtype = type;
+            div.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs';
+
+            if (type === 'mcq') {
+                const opts = preset && preset.options ? preset.options : ['', '', '', ''];
+                const corr = preset && typeof preset.correctIndex === 'number' ? preset.correctIndex : 0;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-black text-indigo-800">سؤال اختيار من متعدد</span>
+                        <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-rose-600 font-black">حذف</button>
+                    </div>
+                    <input type="text" class="eq-text w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="نص السؤال" value="${escapeHtml(preset ? preset.text : '')}">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input type="text" class="eq-opt0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="اختيار 1" value="${escapeHtml(opts[0] || '')}">
+                        <input type="text" class="eq-opt1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="اختيار 2" value="${escapeHtml(opts[1] || '')}">
+                        <input type="text" class="eq-opt2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="اختيار 3" value="${escapeHtml(opts[2] || '')}">
+                        <input type="text" class="eq-opt3 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="اختيار 4" value="${escapeHtml(opts[3] || '')}">
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <select class="eq-correct px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            <option value="0" ${corr === 0 ? 'selected' : ''}>الصحيح: اختيار 1</option>
+                            <option value="1" ${corr === 1 ? 'selected' : ''}>الصحيح: اختيار 2</option>
+                            <option value="2" ${corr === 2 ? 'selected' : ''}>الصحيح: اختيار 3</option>
+                            <option value="3" ${corr === 3 ? 'selected' : ''}>الصحيح: اختيار 4</option>
+                        </select>
+                        <input type="number" min="1" step="0.5" class="eq-points px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="الدرجة" value="${preset ? preset.points : 2}">
+                    </div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-black text-amber-800">سؤال مقالي (تصحيح يدوي)</span>
+                        <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-rose-600 font-black">حذف</button>
+                    </div>
+                    <input type="text" class="eq-text w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="نص السؤال المقالي" value="${escapeHtml(preset ? preset.text : '')}">
+                    <input type="number" min="1" step="0.5" class="eq-points w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" required placeholder="الدرجة" value="${preset ? preset.points : 5}">
+                `;
+            }
+            container.appendChild(div);
+        };
+
+        window.generateExamWithAI = function() {
+            const grade = document.getElementById('examGrade').value;
+            const titleEl = document.getElementById('examTitle');
+            if (!titleEl.value.trim()) {
+                titleEl.value = `اختبار لغة عربية شامل — ${grade}`;
+            }
+            addExamQuestionRow('mcq', {
+                text: 'حدّد نوع الأسلوب في قول الشاعر: «يا شبابَ النيلِ انهضوا لرفعةِ وطنِكم»:',
+                options: ['أسلوب نداء', 'أسلوب شرط', 'أسلوب قصر', 'أسلوب استثناء'],
+                correctIndex: 0,
+                points: 2
+            });
+            addExamQuestionRow('mcq', {
+                text: 'ما إعراب كلمة «متفوقين» في قولنا: «أصبح الطلابُ متفوقين»؟',
+                options: ['خبر أصبح منصوب وعلامة نصبه الياء', 'اسم أصبح مرفوع', 'حال منصوبة بالفتحة', 'نعت منصوب'],
+                correctIndex: 0,
+                points: 2
+            });
+            showToast('تمت إضافة أسئلة مقترحة في النحو والبلاغة ويمكنك تعديلها.');
+        };
+
+        window.createExam = async function(e) {
+            e.preventDefault();
+            const rows = Array.from(document.getElementById('examBuilderQuestions').children);
+            if (!rows.length) {
+                showToast('يرجى إضافة سؤال واحد على الأقل للامتحان.', true);
+                return;
+            }
+
+            let totalPoints = 0;
+            const questions = rows.map((row, idx) => {
+                const type = row.dataset.qtype;
+                const text = row.querySelector('.eq-text').value.trim();
+                const points = Number(row.querySelector('.eq-points').value || 1);
+                totalPoints += points;
+                if (type === 'mcq') {
+                    return {
+                        id: 'q_' + idx + '_' + Date.now(),
+                        type: 'mcq',
+                        text,
+                        points,
+                        options: [
+                            row.querySelector('.eq-opt0').value.trim(),
+                            row.querySelector('.eq-opt1').value.trim(),
+                            row.querySelector('.eq-opt2').value.trim(),
+                            row.querySelector('.eq-opt3').value.trim()
+                        ],
+                        correctIndex: Number(row.querySelector('.eq-correct').value || 0)
+                    };
+                }
+                return {
+                    id: 'q_' + idx + '_' + Date.now(),
+                    type: 'essay',
+                    text,
+                    points
+                };
+            });
+
+            const durVal = document.getElementById('examDurationMinutes').value;
+            const newExamObj = {
+                id: 'exam_' + Date.now(),
+                title: document.getElementById('examTitle').value.trim(),
+                grade: document.getElementById('examGrade').value,
+                durationMinutes: durVal ? Number(durVal) : null,
+                instructions: document.getElementById('examInstructions').value.trim(),
+                mandatory: document.getElementById('examMandatory').checked,
+                questions,
+                totalPoints,
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+            platformState.exams.unshift(newExamObj);
+
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('exams').insert({
+                        title: newExamObj.title,
+                        grade: newExamObj.grade,
+                        duration_minutes: newExamObj.durationMinutes,
+                        instructions: newExamObj.instructions,
+                        mandatory: newExamObj.mandatory,
+                        questions: newExamObj.questions,
+                        total_points: newExamObj.totalPoints
+                    });
+                    await syncCloudState();
+                } catch (_) {}
+            }
+            e.target.reset();
+            document.getElementById('examBuilderQuestions').innerHTML = '';
+            addExamQuestionRow('mcq');
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم نشر الامتحان للطلاب بنجاح.');
+        };
+
+        window.deleteExam = async function(examId) {
+            platformState.exams = platformState.exams.filter(ex => ex.id !== examId);
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('exams').delete().eq('id', examId);
+                } catch (_) {}
+            }
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حذف الامتحان.');
+        };
+
+        window.approveSubmissionGrade = async function(subId) {
+            const sub = platformState.examSubmissions.find(s => s.id === subId);
+            if (!sub) return;
+            const scoreInput = document.getElementById(`sub_score_${subId}`);
+            const noteInput = document.getElementById(`sub_note_${subId}`);
+            const finalScore = Number(scoreInput ? scoreInput.value : sub.autoScore);
+            const note = noteInput ? noteInput.value.trim() : 'تم اعتماد التصحيح';
+
+            sub.finalScore = finalScore;
+            sub.status = 'graded';
+            sub.note = note;
+
+            const existingGrade = platformState.manualGrades.find(g => g.submissionId === subId);
+            if (existingGrade) {
+                existingGrade.score = finalScore;
+                existingGrade.note = note;
+            } else {
+                platformState.manualGrades.unshift({
+                    id: 'grd_' + Date.now(),
+                    studentId: sub.studentId,
+                    studentName: sub.studentName,
+                    parentPhone: sub.parentPhone || '',
+                    grade: sub.grade,
+                    examTitle: sub.examTitle,
+                    score: finalScore,
+                    total: sub.totalPoints,
+                    note,
+                    submissionId: subId,
+                    createdAt: new Date().toLocaleDateString('ar-EG')
+                });
+            }
+
+            if (supaClient) {
+                try {
+                    await supaClient.from('exam_submissions').update({
+                        final_score: finalScore,
+                        status: 'graded',
+                        note
+                    }).eq('id', subId);
+                    await supaClient.from('grades').insert({
+                        student_id: String(sub.studentId),
+                        student_name: sub.studentName,
+                        parent_phone: sub.parentPhone || '',
+                        grade: sub.grade,
+                        exam_title: sub.examTitle,
+                        score: finalScore,
+                        total: sub.totalPoints,
+                        note,
+                        submission_id: String(subId)
+                    });
+                    await syncCloudState();
+                } catch (_) {}
+            }
+
+            saveStateToStorage();
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم اعتماد الدرجة وظهورها في سجل الطالب.');
+        };
+
+        window.addManualGrade = async function(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('manualGradeStudentSelect').value;
+            const st = platformState.students.find(s => s.id === studentId);
+            if (!st) {
+                showToast('يرجى اختيار طالب مسجل أولاً.', true);
+                return;
+            }
+
+            const gradeEntry = {
+                id: 'grd_' + Date.now(),
+                studentId: st.id,
+                studentName: st.name,
+                parentPhone: st.parentPhone || '',
+                grade: st.grade,
+                examTitle: document.getElementById('manualGradeExamTitle').value.trim(),
+                score: Number(document.getElementById('manualGradeScore').value),
+                total: Number(document.getElementById('manualGradeTotal').value),
+                note: document.getElementById('manualGradeNote').value.trim(),
+                submissionId: '',
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+            platformState.manualGrades.unshift(gradeEntry);
+
+            if (supaClient) {
+                try {
+                    await supaClient.from('grades').insert({
+                        student_id: String(st.id),
+                        student_name: st.name,
+                        parent_phone: st.parentPhone || '',
+                        grade: st.grade,
+                        exam_title: gradeEntry.examTitle,
+                        score: gradeEntry.score,
+                        total: gradeEntry.total,
+                        note: gradeEntry.note,
+                        submission_id: ''
+                    });
+                    await syncCloudState();
+                } catch (_) {}
+            }
+
+            saveStateToStorage();
+            e.target.reset();
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حفظ درجة الطالب بنجاح.');
+        };
+
+        window.deleteGradeRecord = async function(gradeId) {
+            platformState.manualGrades = platformState.manualGrades.filter(g => g.id !== gradeId);
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('grades').delete().eq('id', gradeId);
+                } catch (_) {}
+            }
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حذف سجل الدرجة.');
+        };
+
+        window.sendParentWhatsappGrade = function(gradeId) {
+            const g = platformState.manualGrades.find(function(item) { return item.id === gradeId; });
+            if (!g) return;
+            const phone = normalizePhone(g.parentPhone);
+            if (!phone) {
+                showToast('رقم ولي الأمر غير مسجل لهذا الطالب.', true);
+                return;
+            }
+            const msg = 'السلام عليكم ولي أمر الطالب/ة ' + g.studentName + ' (' + g.grade + '). نحيطكم علماً بدرجة الطالب في "' + g.examTitle + '": ' + g.score + ' من ' + g.total + '. ' + (g.note ? 'ملاحظات: ' + g.note : '') + ' — منصة أ. أسامة المحمدي للغة العربية';
+            window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+        };
+
+        window.exportGradesCsv = function() {
+            const rows = [['اسم الطالب', 'الصف', 'الامتحان', 'الدرجة', 'الدرجة الكلية', 'ملاحظة', 'التاريخ']];
+            platformState.manualGrades.forEach(g => {
+                rows.push([g.studentName, g.grade, g.examTitle, g.score, g.total, g.note || '', g.createdAt || '']);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'كشف_درجات_الطلاب.csv';
+            link.click();
+        };
+
+        // إدارة أسئلة اختبر نفسك
+        window.addQuizQuestion = async function(e) {
+            e.preventDefault();
+            const newQuiz = {
+                id: 'quiz_' + Date.now(),
+                grade: document.getElementById('quizGrade').value,
+                question: document.getElementById('quizQuestionText').value.trim(),
+                options: [
+                    document.getElementById('quizOpt0').value.trim(),
+                    document.getElementById('quizOpt1').value.trim(),
+                    document.getElementById('quizOpt2').value.trim(),
+                    document.getElementById('quizOpt3').value.trim()
+                ],
+                correctIndex: Number(document.getElementById('quizCorrectIndex').value || 0),
+                explanation: document.getElementById('quizExplanation').value.trim(),
+                createdAtMs: Date.now()
+            };
+            platformState.quizzes.unshift(newQuiz);
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('quizzes').insert({
+                        grade: newQuiz.grade,
+                        question: newQuiz.question,
+                        options: newQuiz.options,
+                        correct_index: newQuiz.correctIndex,
+                        explanation: newQuiz.explanation
+                    });
+                    await syncCloudState();
+                } catch (_) {}
+            }
+            e.target.reset();
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تمت إضافة السؤال بنجاح.');
+        };
+
+        window.deleteQuizQuestion = async function(quizId) {
+            platformState.quizzes = platformState.quizzes.filter(q => q.id !== quizId);
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('quizzes').delete().eq('id', quizId);
+                } catch (_) {}
+            }
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تم حذف السؤال.');
+        };
+
+        // إعدادات الواتساب وكلمة المرور وفريق العمل والمؤسس
+        window.saveWhatsappSettings = async function(e) {
+            e.preventDefault();
+            platformState.whatsapp = {
+                contact: document.getElementById('waContactInput').value.trim(),
+                label: document.getElementById('waLabelInput').value.trim() || 'تواصل واتساب',
+                message: document.getElementById('waMessageInput').value.trim(),
+                enabled: document.getElementById('waEnabledCheckbox').checked
+            };
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('platform_config').upsert({
+                        id: 'main',
+                        whatsapp: platformState.whatsapp
+                    });
+                } catch (_) {}
+            }
+            renderAllViews();
+            showToast('تم حفظ إعدادات الواتساب.');
+        };
+
+        window.changeAdminPassword = async function(e) {
+            e.preventDefault();
+            const curr = document.getElementById('currentAdminPassInput').value.trim();
+            const next = document.getElementById('newAdminPassInput').value.trim();
+            const conf = document.getElementById('confirmAdminPassInput').value.trim();
+
+            if (curr !== platformState.adminPassword) {
+                showToast('كلمة المرور الحالية غير صحيحة.', true);
+                return;
+            }
+            if (next !== conf) {
+                showToast('كلمة المرور الجديدة وتأكيدها غير متطابقتين.', true);
+                return;
+            }
+            platformState.adminPassword = next;
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('platform_config').upsert({
+                        id: 'main',
+                        admin_password: next
+                    });
+                } catch (_) {}
+            }
+            e.target.reset();
+            showToast('تم تحديث كلمة مرور لوحة التحكم بنجاح.');
+        };
+
+        window.addTeamMember = async function(e) {
+            e.preventDefault();
+            const perms = Array.from(document.querySelectorAll('input[name="teamPerm"]:checked')).map(function(cb) { return cb.value; });
+            const newMember = {
+                id: 'tm_' + Date.now(),
+                name: document.getElementById('teamMemberName').value.trim(),
+                phone: normalizePhone(document.getElementById('teamMemberPhone').value),
+                role: document.getElementById('teamMemberRole').value.trim() || 'عضو فريق',
+                password: document.getElementById('teamMemberPassword').value.trim(),
+                permissions: perms.length ? perms : ['exams'],
+                active: true
+            };
+            platformState.teamMembers.push(newMember);
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('team_members').insert({
+                        name: newMember.name,
+                        phone: newMember.phone,
+                        role: newMember.role,
+                        access_code: newMember.password,
+                        permissions: newMember.permissions,
+                        active: newMember.active
+                    });
+                    await syncCloudState();
+                } catch (_) {}
+            }
+            e.target.reset();
+            renderAdminAllSections();
+            showToast('تمت إضافة عضو الفريق وحفظه سحابياً.');
+        };
+
+        window.toggleTeamMemberStatus = async function(id) {
+            const tm = platformState.teamMembers.find(m => m.id === id);
+            if (!tm) return;
+            tm.active = tm.active === false ? true : false;
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('team_members').update({ active: tm.active }).eq('id', id);
+                } catch (_) {}
+            }
+            renderAdminAllSections();
+        };
+
+        window.deleteTeamMember = async function(id) {
+            platformState.teamMembers = platformState.teamMembers.filter(m => m.id !== id);
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('team_members').delete().eq('id', id);
+                } catch (_) {}
+            }
+            renderAdminAllSections();
+            showToast('تم حذف عضو الفريق.');
+        };
+        window.founderChangeSecret = async function(e) {
+            e.preventDefault();
+            if (!platformState.isFounderUnlocked) return;
+            const nextFounderSecret = document.getElementById('newFounderSecretInput').value.trim();
+            platformState.founderPassword = nextFounderSecret;
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await supaClient.from('platform_config').upsert({
+                        id: 'main',
+                        founder_password: nextFounderSecret
+                    });
+                } catch (_) {}
+            }
+            e.target.reset();
+            showToast('تم تحديث كلمة سر المؤسس وحفظها سحابياً.');
+        };
+        window.founderResetEntirePlatform = async function() {
+            if (!platformState.isFounderUnlocked) return;
+            const fresh = createDefaultPlatformState();
+            Object.assign(platformState, fresh);
+            platformState.isAdminLoggedIn = true;
+            platformState.adminSessionUser = { role: 'owner', name: 'المالك الأساسي', permissions: ['content', 'students', 'exams', 'quizzes', 'whatsapp', 'password', 'team', 'founder'] };
+            saveStateToStorage();
+            if (supaClient) {
+                try {
+                    await Promise.allSettled([
+                        supaClient.from('videos').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('pdfs').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('posts').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('quizzes').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('exams').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('exam_submissions').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('grades').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('attendance_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('team_members').delete().neq('id', '00000000-0000-0000-0000-000000000000'),
+                        supaClient.from('platform_config').upsert({
+                            id: 'main',
+                            whatsapp: fresh.whatsapp,
+                            admin_password: fresh.adminPassword,
+                            founder_password: fresh.founderPassword
+                        })
+                    ]);
+                } catch (_) {}
+            }
+            lockFounderSession();
+            renderAllViews();
+            renderAdminAllSections();
+            showToast('تمت إعادة تعيين المنصة بالكامل إلى وضعها الأولي.');
+        };
+
+        window.founderChangeSecret = function(e) {
+            e.preventDefault();
+            if (!platformState.isFounderUnlocked) return;
+            platformState.founderPassword = document.getElementById('newFounderSecretInput').value.trim();
+            saveStateToStorage();
+            e.target.reset();
+            showToast('تم تحديث كلمة سر المؤسس.');
+        };
+
+        // ==========================================
+        // رسم قوائم لوحة التحكم
+        // ==========================================
+        function renderAdminAllSections() {
+            // قوائم المحتوى
+            document.getElementById('adminVideosList').innerHTML = platformState.videos.length
+                ? platformState.videos.map(v => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border flex items-center justify-between gap-2">
+                        <div class="truncate">
+                            <p class="font-bold text-slate-900 truncate">${escapeHtml(v.title)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(v.grade)} ${v.mandatory ? '• إلزامي' : ''}</p>
+                        </div>
+                        <button type="button" onclick="deleteVideoLecture('${v.id}')" class="text-rose-600 font-black shrink-0">حذف</button>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-400">لا توجد محاضرات.</p>';
+
+            document.getElementById('adminPdfsList').innerHTML = platformState.pdfs.length
+                ? platformState.pdfs.map(p => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border flex items-center justify-between gap-2">
+                        <div class="truncate">
+                            <p class="font-bold text-slate-900 truncate">${escapeHtml(p.title)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(p.grade)}</p>
+                        </div>
+                        <button type="button" onclick="deletePdfMaterial('${p.id}')" class="text-rose-600 font-black shrink-0">حذف</button>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-400">لا توجد مذكرات.</p>';
+
+            document.getElementById('adminPostsList').innerHTML = platformState.posts.length
+                ? platformState.posts.map(po => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border flex items-center justify-between gap-2">
+                        <div class="truncate">
+                            <p class="font-bold text-slate-900 truncate">${escapeHtml(po.title)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(po.grade)}</p>
+                        </div>
+                        <button type="button" onclick="deleteAnnouncementPost('${po.id}')" class="text-rose-600 font-black shrink-0">حذف</button>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-400">لا توجد منشورات.</p>';
+
+            // جدول الطلاب
+            document.getElementById('adminStudentsTableBody').innerHTML = platformState.students.length
+                ? platformState.students.map(st => {
+                    const logsCount = platformState.attendanceLogs.filter(l => l.studentId === st.id).length;
+                    return `
+                        <tr>
+                            <td class="p-2.5 font-bold">${escapeHtml(st.name)}</td>
+                            <td class="p-2.5">${escapeHtml(st.grade)}</td>
+                            <td class="p-2.5" dir="ltr">${escapeHtml(st.phone)}</td>
+                            <td class="p-2.5" dir="ltr">${escapeHtml(st.parentPhone || '-')}</td>
+                            <td class="p-2.5 font-bold text-emerald-800">${logsCount} نشاط مسجل</td>
+                            <td class="p-2.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                    ${st.active !== false ? 'مفعّل' : 'موقوف'}
+                                </span>
+                            </td>
+                            <td class="p-2.5 flex items-center gap-2">
+                                <button type="button" onclick="toggleStudentStatus('${st.id}')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 font-bold text-xs">
+                                    ${st.active !== false ? 'إيقاف' : 'تفعيل'}
+                                </button>
+                                <button type="button" onclick="deleteStudentAccount('${st.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">حذف</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('')
+                : '<tr><td colspan="7" class="p-4 text-center text-slate-400 font-bold">لا يوجد طلاب مسجلون بعد.</td></tr>';
+
+            // قائمة الطلاب في رصد الدرجات
+            const stuSelect = document.getElementById('manualGradeStudentSelect');
+            if (stuSelect) {
+                stuSelect.innerHTML = platformState.students.length
+                    ? platformState.students.map(s => `<option value="${s.id}">${escapeHtml(s.name)} — ${escapeHtml(s.grade)}</option>`).join('')
+                    : '<option value="">لا يوجد طلاب مسجلون</option>';
+            }
+
+            renderAdminExamsAndSubmissions();
+
+            // قائمة أسئلة اختبر نفسك
+            document.getElementById('adminQuizzesList').innerHTML = platformState.quizzes.length
+                ? platformState.quizzes.map(q => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border flex items-center justify-between gap-2">
+                        <div class="truncate">
+                            <p class="font-bold text-slate-900 truncate">${escapeHtml(q.question)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(q.grade)}</p>
+                        </div>
+                        <button type="button" onclick="deleteQuizQuestion('${q.id}')" class="text-rose-600 font-black shrink-0">حذف</button>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-400">لا توجد أسئلة.</p>';
+
+            // تعبئة حقول الواتساب
+            document.getElementById('waContactInput').value = platformState.whatsapp.contact || '';
+            document.getElementById('waLabelInput').value = platformState.whatsapp.label || 'تواصل واتساب';
+            document.getElementById('waMessageInput').value = platformState.whatsapp.message || '';
+            document.getElementById('waEnabledCheckbox').checked = Boolean(platformState.whatsapp.enabled);
+
+            // قائمة فريق العمل
+            document.getElementById('adminTeamList').innerHTML = platformState.teamMembers.length
+                ? platformState.teamMembers.map(tm => `
+                    <div class="p-3 rounded-xl bg-slate-50 border flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="font-black text-slate-900">${escapeHtml(tm.name)} <span class="text-xs text-emerald-700">(${escapeHtml(tm.role)})</span></p>
+                            <p class="text-xs text-slate-500">الهاتف: ${escapeHtml(tm.phone)} • الحالة: ${tm.active !== false ? 'نشط' : 'موقوف'}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleTeamMemberStatus('${tm.id}')" class="px-2.5 py-1 rounded-lg bg-slate-200 font-bold text-xs">${tm.active !== false ? 'إيقاف' : 'تفعيل'}</button>
+                            <button type="button" onclick="deleteTeamMember('${tm.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">حذف</button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-400 font-bold">لم يتم إضافة أعضاء لفريق العمل بعد.</p>';
+        }
+
+        window.renderAdminExamsAndSubmissions = function() {
+            // الامتحانات المنشورة
+            document.getElementById('adminExamsList').innerHTML = platformState.exams.length
+                ? platformState.exams.map(ex => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-slate-900">${escapeHtml(ex.title)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(ex.grade)} • ${ex.questions.length} سؤال • ${ex.totalPoints} درجة</p>
+                        </div>
+                        <button type="button" onclick="deleteExam('${ex.id}')" class="text-rose-600 font-black">حذف</button>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-400">لا توجد امتحانات منشورة.</p>';
+
+            // محاولات الطلاب
+            document.getElementById('adminSubmissionsList').innerHTML = platformState.examSubmissions.length
+                ? platformState.examSubmissions.map(sub => {
+                    const essayAnswers = (sub.answers || []).filter(a => a.type === 'essay');
+                    const essayHtml = essayAnswers.map(a => `
+                        <div class="p-2 rounded-lg bg-white border border-slate-200 text-[11px]">
+                            <p class="font-bold text-slate-800">س: ${escapeHtml(a.questionText)}</p>
+                            <p class="text-indigo-900 mt-0.5">إجابة الطالب: ${escapeHtml(a.studentAnswer)}</p>
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50 border space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-slate-900">${escapeHtml(sub.studentName)} — ${escapeHtml(sub.examTitle)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${sub.status === 'graded' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                                    ${sub.status === 'graded' ? 'معتمد' : 'بانتظار الاعتماد'}
+                                </span>
+                            </div>
+                            ${essayHtml}
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="sub_score_${sub.id}" type="number" step="0.5" min="0" max="${sub.totalPoints}" value="${sub.finalScore !== null ? sub.finalScore : sub.autoScore}" class="w-24 px-2 py-1 rounded-lg border bg-white font-bold">
+                                <span class="text-slate-500">/ ${sub.totalPoints}</span>
+                                <input id="sub_note_${sub.id}" type="text" placeholder="ملاحظة التصحيح" value="${escapeHtml(sub.note || '')}" class="flex-1 min-w-[120px] px-2 py-1 rounded-lg border bg-white">
+                                <button type="button" onclick="approveSubmissionGrade('${sub.id}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">اعتماد</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : '<p class="text-slate-400">لا توجد محاولات طلاب بعد.</p>';
+
+            // كشف الدرجات المعتمد
+            const fStu = (document.getElementById('gradeFilterStudent') && document.getElementById('gradeFilterStudent').value ? document.getElementById('gradeFilterStudent').value : '').trim().toLowerCase();
+            const fGrade = document.getElementById('gradeFilterGrade') ? document.getElementById('gradeFilterGrade').value : 'ALL';
+            const fExam = (document.getElementById('gradeFilterExam') && document.getElementById('gradeFilterExam').value ? document.getElementById('gradeFilterExam').value : '').trim().toLowerCase();
+
+            const filteredGrades = platformState.manualGrades.filter(g => {
+                if (fStu && !String(g.studentName).toLowerCase().includes(fStu)) return false;
+                if (fGrade !== 'ALL' && g.grade !== fGrade) return false;
+                if (fExam && !String(g.examTitle).toLowerCase().includes(fExam)) return false;
+                return true;
+            });
+
+            document.getElementById('adminGradesTableBody').innerHTML = filteredGrades.length
+                ? filteredGrades.map(g => `
+                    <tr>
+                        <td class="p-2.5 font-bold">${escapeHtml(g.studentName)}</td>
+                        <td class="p-2.5">${escapeHtml(g.grade)}</td>
+                        <td class="p-2.5">${escapeHtml(g.examTitle)}</td>
+                        <td class="p-2.5 font-black text-emerald-800">${g.score} / ${g.total}</td>
+                        <td class="p-2.5 text-slate-600">${escapeHtml(g.note || '-')}</td>
+                        <td class="p-2.5 no-print flex items-center gap-1.5">
+                            <button type="button" onclick="sendParentWhatsappGrade('${g.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">ولي الأمر</button>
+                            <button type="button" onclick="deleteGradeRecord('${g.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">حذف</button>
+                        </td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="6" class="p-4 text-center text-slate-400 font-bold">لا توجد درجات مطابقة للبحث.</td></tr>';
+        };
+
+        function renderAllViews() {
+            renderStudentHeaderAndBanner();
+            renderPublicFeeds();
+            renderQuizSection();
+        }
+
+        // ==========================================
+        // بدء تشغيل المنصة فوراً بأمان تام
+        // ==========================================
+        function bootstrapPlatform() {
+            try {
+                loadStateFromStorage();
+                const initialFilterEl = document.getElementById('publicGradeFilter');
+                if (initialFilterEl && platformState.selectedGradeFilter) {
+                    initialFilterEl.value = platformState.selectedGradeFilter;
+                }
+                renderAllViews();
+                syncCloudState();
+            } catch (err) {
+                console.error('Bootstrap error:', err);
+                renderAllViews();
+            }
+        }
+
+        // ضمان عمل النوافذ المنبثقة وأزرار الإغلاق الخارجية بأمان
+        document.addEventListener('click', function(event) {
+            const target = event.target;
+            if (!target || !target.classList) return;
+            if (target.classList.contains('fixed') && target.classList.contains('inset-0') && target.id) {
+                if (target.id === 'videoPlayerModal') {
+                    window.closeVideoPlayer();
+                } else if (target.id === 'takeExamModal') {
+                    window.closeTakeExamModal();
+                } else if (target.id !== 'adminDashboardModal') {
+                    window.closeModal(target.id);
+                }
+            }
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootstrapPlatform);
+        } else {
+            bootstrapPlatform();
+        }
+    </script>
+</body>
+</html>
